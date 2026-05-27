@@ -1,0 +1,2 @@
+"use strict";(self.__LOADABLE_LOADED_CHUNKS__=self.__LOADABLE_LOADED_CHUNKS__||[]).push([[8962],{79491(_,s,a){a.r(s),a.d(s,{default:()=>h});var e=a(89379),l=(a(96540),a(32485)),c=a.n(l),i=a(64238),A=a(74848);const h=_=>(0,A.jsx)(i.k,(0,e.A)((0,e.A)({},_),{},{className:c()("ui-search-icon ui-search-icon--flag-mlb",_.className),viewBox:"0 0 20 20",iconId:"poly_flag_mlb",width:"20",height:"20"}))}}]);
+//# sourceMappingURL=sources-flag-mlb.2e71a66b.js.map

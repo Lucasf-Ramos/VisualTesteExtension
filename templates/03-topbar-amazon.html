@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Top Bar — Amazon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f0f0; padding: 20px; }
+
+  :root {
+    --sc:      #ff9900;
+    --sc-text: #c97000;   /* laranja escuro — 4.7:1 ✓ */
+    --sc-on:   #1a1a1a;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --scbd2:   #c8d4e6;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  #sc-bar {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 2px solid var(--sc);
+    height: 46px;
+    display: flex; align-items: center; gap: 0;
+    font-size: 12px; color: var(--sctx);
+    box-shadow: 0 1px 4px rgba(26,36,51,.08), 0 2px 10px rgba(26,36,51,.04);
+    user-select: none;
+  }
+  .sc-bar-brand {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px 0 14px; border-right: 1px solid var(--scbd);
+    height: 100%; flex-shrink: 0;
+  }
+  .sc-bar-logo {
+    width: 24px; height: 24px; background: var(--sc);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .sc-bar-logo img { width: 18px; height: 18px; }
+  .sc-bar-kw   { font-size: 11px; color: var(--scmt); white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+  .sc-bar-kw b { color: var(--sctx); font-weight: 600; }
+  .sc-bar-stats {
+    display: flex; align-items: center; gap: 1px;
+    flex: 1; overflow-x: auto; overflow-y: hidden;
+    padding: 0 6px; height: 100%; scrollbar-width: none;
+  }
+  .sc-bstat {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3px 10px; border-radius: 6px; cursor: help;
+    min-width: 64px; height: 36px; flex-shrink: 0;
+    border: 1px solid transparent; transition: background .15s;
+  }
+  .sc-bstat:hover { background: var(--scbg2); border-color: var(--scbd); }
+  .sc-bstat .bv    { font-size: 13px; font-weight: 700; line-height: 1; color: var(--sctx); }
+  .sc-bstat .bv.accent { color: var(--sc-text); }
+  .sc-bstat .bv.green  { color: #16a34a; }
+  .sc-bstat .bv.yellow { color: #b45309; }
+  .sc-bstat .bv.red    { color: #dc2626; }
+  .sc-bstat .bl    { font-size: 9px; color: var(--scmt); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+  .sc-bar-divider { width: 1px; height: 20px; background: var(--scbd); flex-shrink: 0; margin: 0 4px; }
+  .sc-score-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; flex-shrink: 0;
+    font-size: 12px; font-weight: 700; cursor: help; border: 1px solid; margin: 0 4px;
+  }
+  .sc-score-pill .sp-num  { font-size: 14px; font-weight: 800; letter-spacing: -0.5px; }
+  .sc-score-pill .sp-bar  { width: 36px; height: 3px; border-radius: 2px; overflow: hidden; }
+  .sc-score-pill .sp-fill { height: 100%; border-radius: 2px; }
+  .sc-score-pill .sp-lbl  { font-size: 10px; font-weight: 500; opacity: 0.85; }
+  .sc-score-pill.score-good { color: #15803d; background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.35); }
+  .sc-score-pill.score-good .sp-bar  { background: rgba(22,163,74,.20); }
+  .sc-score-pill.score-good .sp-fill { background: #16a34a; }
+  .sc-bar-right { display: flex; align-items: center; gap: 5px; padding: 0 10px; flex-shrink: 0; border-left: 1px solid var(--scbd); height: 100%; }
+  .sc-bar-btn {
+    background: var(--scbg2); border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; white-space: nowrap; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sc-bar-btn:hover  { border-color: var(--sc); color: var(--sctx); background: #fff; }
+  .sc-bar-btn.active { background: var(--sc); color: var(--sc-on); border-color: transparent; }
+  .sc-bar-close { background: none; border: none; color: var(--scmt); font-size: 15px; cursor: pointer; padding: 0 3px; }
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SC TOP BAR — Amazon Theme -->
+<div id="sc-bar">
+
+  <div class="sc-bar-brand">
+    <div class="sc-bar-logo">
+      <!-- SCLogo-AmazonTheme.png -->
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="#1a1a1a"><circle cx="12" cy="12" r="8"/></svg>
+    </div>
+    <span class="sc-bar-kw">Busca: <b>suplemento whey</b></span>
+  </div>
+
+  <div class="sc-bar-stats">
+    <div class="sc-bstat" title="Total de ASINs na busca">
+      <span class="bv">312</span>
+      <span class="bl">Produtos</span>
+    </div>
+    <div class="sc-bar-divider"></div>
+    <div class="sc-bstat" title="Preço médio em BRL">
+      <span class="bv accent">R$94</span>
+      <span class="bl">Preço Méd.</span>
+    </div>
+    <div class="sc-bstat" title="Preço mínimo">
+      <span class="bv green">R$29</span>
+      <span class="bl">Mínimo</span>
+    </div>
+    <div class="sc-bstat" title="Preço máximo">
+      <span class="bv red">R$399</span>
+      <span class="bl">Máximo</span>
+    </div>
+    <div class="sc-bar-divider"></div>
+    <div class="sc-bstat" title="Avaliação média">
+      <span class="bv yellow">★ 4.5</span>
+      <span class="bl">Rating</span>
+    </div>
+    <div class="sc-bstat" title="% Mais Vendido BSR">
+      <span class="bv">18%</span>
+      <span class="bl">Best Sell.</span>
+    </div>
+    <div class="sc-bstat" title="% Amazon's Choice">
+      <span class="bv">9%</span>
+      <span class="bl">A. Choice</span>
+    </div>
+    <div class="sc-bar-divider"></div>
+    <div class="sc-score-pill score-good" title="Score de oportunidade">
+      <span class="sp-num">82</span>
+      <div class="sp-bar"><div class="sp-fill" style="width:82%"></div></div>
+      <span class="sp-lbl">Score</span>
+    </div>
+  </div>
+
+  <div class="sc-bar-right">
+    <button class="sc-bar-btn active">
+      <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Meu Anúncio
+    </button>
+    <button class="sc-bar-btn">
+      <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Profunda
+    </button>
+    <button class="sc-bar-btn">Filtros</button>
+    <button class="sc-bar-close">×</button>
+  </div>
+
+</div>
+
+</body>
+</html>

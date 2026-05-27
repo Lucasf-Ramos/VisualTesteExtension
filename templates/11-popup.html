@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Popup — Todos os marketplaces</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #e5e7eb; padding: 30px;
+    display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;
+  }
+
+  /* ── The actual popup window (380×580 max) ── */
+  .sc-popup {
+    width: 380px;
+    background: #f8fafc;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.10);
+    font-size: 12px; color: #1a2433;
+  }
+
+  /* CSS Variables — vary per marketplace */
+  .sc-popup.shopee       { --sc:#ee4d2d; --sc-text:#ee4d2d; --sc-on:#fff; }
+  .sc-popup.mercadolivre { --sc:#ffe600; --sc-text:#92400e; --sc-on:#1a1a1a; }
+  .sc-popup.amazon       { --sc:#ff9900; --sc-text:#c97000; --sc-on:#1a1a1a; }
+  .sc-popup.neutral      { --sc:#3b82f6; --sc-text:#1d4ed8; --sc-on:#fff; }
+  :root { --scbg:#fff; --scbg2:#f2f5f9; --scbd:#e8ecf2; --sctx:#1a2433; --scmt:#a0afc0; --scmt2:#5a6e8a; }
+
+  /* ── HEADER ── */
+  .popup-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e8ecf2;
+  }
+  .popup-logo-mark {
+    /* NOTE: no background, no border-radius — just the image with drop-shadow */
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .popup-logo-mark img {
+    width: 36px; height: 36px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.18));
+  }
+  .popup-logo-typo img {
+    height: 20px; width: auto;
+  }
+  .popup-header-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .popup-mp-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--sc, #3b82f6);
+  }
+  .popup-mp-label { font-size: 10px; color: #5a6e8a; font-weight: 600; }
+  .popup-settings-btn {
+    background: none; border: 1px solid #e8ecf2; border-radius: 5px;
+    color: #a0afc0; font-size: 13px; width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  /* ── NAV TABS ── */
+  .popup-tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid #e8ecf2;
+  }
+  .popup-tab {
+    flex: 1; padding: 8px 0; text-align: center;
+    font-size: 10px; font-weight: 700; color: #a0afc0;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .popup-tab.active { color: var(--sc-text, #1d4ed8); border-bottom-color: var(--sc, #3b82f6); }
+
+  /* ── SECTION CARDS ── */
+  .popup-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .popup-card {
+    background: #fff; border: 1px solid #e8ecf2; border-radius: 10px; overflow: hidden;
+  }
+  .popup-card-header {
+    padding: 8px 12px; display: flex; align-items: center; gap: 6px;
+    border-bottom: 1px solid #e8ecf2; background: #f8fafc;
+  }
+  .popup-card-title { font-size: 10px; font-weight: 700; color: #5a6e8a; text-transform: uppercase; letter-spacing: .5px; }
+  .popup-card-badge {
+    font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    background: color-mix(in srgb, var(--sc, #3b82f6) 12%, transparent);
+    color: var(--sc-text, #1d4ed8);
+    border: 1px solid color-mix(in srgb, var(--sc, #3b82f6) 25%, transparent);
+    margin-left: auto;
+  }
+  .popup-card-body { padding: 10px 12px; }
+
+  /* Stat grid */
+  .popup-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .popup-stat {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 7px 10px; border-radius: 7px;
+    background: #f8fafc; border: 1px solid #e8ecf2;
+  }
+  .popup-stat-label { font-size: 9px; color: #a0afc0; text-transform: uppercase; letter-spacing: .4px; }
+  .popup-stat-val   { font-size: 18px; font-weight: 900; color: #1a2433; letter-spacing: -.5px; line-height: 1; }
+  .popup-stat-val.hi { color: var(--sc-text, #1d4ed8); }
+  .popup-stat-sub   { font-size: 9px; color: #a0afc0; }
+
+  /* Score pill */
+  .popup-score {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: color-mix(in srgb, var(--sc, #3b82f6) 6%, #fff);
+    border: 1px solid color-mix(in srgb, var(--sc, #3b82f6) 20%, transparent);
+    margin-top: 8px;
+  }
+  .popup-score-num { font-size: 28px; font-weight: 900; color: var(--sc-text, #1d4ed8); letter-spacing: -1px; }
+  .popup-score-body { flex: 1; }
+  .popup-score-label { font-size: 9px; color: #a0afc0; text-transform: uppercase; letter-spacing: .5px; }
+  .popup-score-bar { width: 100%; height: 4px; background: #e8ecf2; border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .popup-score-fill { height: 100%; border-radius: 2px; background: var(--sc, #3b82f6); }
+  .popup-score-grade { font-size: 11px; font-weight: 700; color: var(--sc-text, #1d4ed8); }
+
+  /* Top products list */
+  .popup-product-list { display: flex; flex-direction: column; gap: 6px; }
+  .popup-product-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 0; border-bottom: 1px solid #f2f5f9;
+  }
+  .popup-product-row:last-child { border-bottom: none; }
+  .popup-rank { font-size: 10px; font-weight: 800; color: #a0afc0; width: 16px; text-align: center; flex-shrink: 0; }
+  .popup-rank.gold   { color: #d97706; }
+  .popup-rank.silver { color: #6b7280; }
+  .popup-rank.bronze { color: #92400e; }
+  .popup-prod-info { flex: 1; min-width: 0; }
+  .popup-prod-name  { font-size: 10px; font-weight: 600; color: #1a2433; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .popup-prod-price { font-size: 11px; font-weight: 800; color: var(--sc-text, #1d4ed8); }
+  .popup-prod-sold  { font-size: 9px; color: #a0afc0; }
+
+  /* Buttons */
+  .popup-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; padding: 9px; border-radius: 7px; cursor: pointer;
+    font-size: 11px; font-weight: 700; font-family: inherit;
+    border: 1px solid var(--scbd, #e8ecf2);
+  }
+  .popup-btn.primary { background: var(--sc, #3b82f6); color: var(--sc-on, #fff); border-color: transparent; }
+  .popup-btn.secondary { background: #f8fafc; color: #5a6e8a; }
+  .popup-btn:hover { opacity: .9; }
+
+  /* Meu Anúncio progress section */
+  .popup-meu-anuncio {
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--sc, #3b82f6) 4%, #fff);
+    border-top: 1px solid var(--scbd, #e8ecf2);
+  }
+  .popup-ma-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .popup-ma-title  { font-size: 10px; font-weight: 700; color: #5a6e8a; text-transform: uppercase; letter-spacing: .5px; }
+  .popup-ma-rank   { font-size: 13px; font-weight: 900; color: var(--sc-text, #1d4ed8); }
+  .popup-ma-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .popup-ma-bar    { flex: 1; height: 5px; background: #e8ecf2; border-radius: 3px; overflow: hidden; }
+  .popup-ma-fill   { height: 100%; border-radius: 3px; background: var(--sc, #3b82f6); }
+  .popup-ma-pct    { font-size: 10px; font-weight: 700; color: var(--sc-text, #1d4ed8); width: 28px; text-align: right; }
+
+  /* Auth screen */
+  .popup-auth {
+    padding: 30px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+    background: #fff;
+  }
+  .popup-auth-logo { width: 48px; height: 48px; filter: drop-shadow(0 3px 8px rgba(0,0,0,.15)); }
+  .popup-auth-title { font-size: 16px; font-weight: 800; color: #1a2433; }
+  .popup-auth-sub   { font-size: 12px; color: #a0afc0; line-height: 1.5; }
+  .popup-auth-input {
+    width: 100%; padding: 9px 12px; border: 1px solid #e8ecf2; border-radius: 7px;
+    font-size: 12px; font-family: inherit; outline: none; color: #1a2433;
+    background: #f8fafc;
+  }
+
+  .label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ POPUP — Shopee (Análise ativa) ══════════════════ -->
+<div>
+<div class="label">Shopee — Análise ativa</div>
+<div class="sc-popup shopee">
+
+  <!-- Header -->
+  <div class="popup-header">
+    <div class="popup-logo-mark">
+      <!-- Real: SCLogo-ShopeeTheme.png 36×36 with drop-shadow -->
+      <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="14" fill="#ee4d2d"/><text x="18" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="white">S</text></svg>
+    </div>
+    <div class="popup-logo-typo">
+      <!-- Real: SCLogoTypo-ShopeeTheme.png height=20 -->
+      <span style="font-size:15px;font-weight:800;color:#ee4d2d;letter-spacing:-0.5px">Seller Center</span>
+    </div>
+    <div class="popup-header-right">
+      <div class="popup-mp-dot"></div>
+      <span class="popup-mp-label">Shopee</span>
+      <button class="popup-settings-btn">⚙</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="popup-tabs">
+    <div class="popup-tab active">Análise</div>
+    <div class="popup-tab">Ranking</div>
+    <div class="popup-tab">Conta</div>
+  </div>
+
+  <!-- Body -->
+  <div class="popup-body">
+
+    <!-- Stats card -->
+    <div class="popup-card">
+      <div class="popup-card-header">
+        <span class="popup-card-title">Busca atual</span>
+        <span style="font-size:10px;color:#a0afc0">tênis masculino</span>
+        <span class="popup-card-badge">248 prod.</span>
+      </div>
+      <div class="popup-card-body">
+        <div class="popup-stat-grid">
+          <div class="popup-stat">
+            <span class="popup-stat-label">Preço méd.</span>
+            <span class="popup-stat-val hi">R$127</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">Vendas méd.</span>
+            <span class="popup-stat-val">1.2k</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">FULL</span>
+            <span class="popup-stat-val">34%</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">Rating méd.</span>
+            <span class="popup-stat-val">4.7</span>
+            <span class="popup-stat-sub">★</span>
+          </div>
+        </div>
+        <div class="popup-score">
+          <span class="popup-score-num">78</span>
+          <div class="popup-score-body">
+            <div class="popup-score-label">Score de oportunidade</div>
+            <div class="popup-score-bar"><div class="popup-score-fill" style="width:78%"></div></div>
+            <div class="popup-score-grade" style="margin-top:3px">Boa oportunidade</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meu Anúncio -->
+    <div class="popup-card">
+      <div class="popup-card-header">
+        <span class="popup-card-title">Meu Anúncio</span>
+        <span class="popup-card-badge">#7 no rank</span>
+      </div>
+      <div class="popup-meu-anuncio">
+        <div class="popup-ma-header">
+          <span class="popup-ma-title">Posição no ranking</span>
+          <span class="popup-ma-rank">#7 / 248</span>
+        </div>
+        <div class="popup-ma-bar-wrap">
+          <div class="popup-ma-bar"><div class="popup-ma-fill" style="width:72%"></div></div>
+          <span class="popup-ma-pct">72%</span>
+        </div>
+        <div style="font-size:9px;color:#a0afc0;margin-top:6px">Top 3% dos resultados • Score: 84</div>
+      </div>
+    </div>
+
+    <!-- Top produtos -->
+    <div class="popup-card">
+      <div class="popup-card-header">
+        <span class="popup-card-title">Top produtos</span>
+      </div>
+      <div class="popup-card-body">
+        <div class="popup-product-list">
+          <div class="popup-product-row">
+            <span class="popup-rank gold">1</span>
+            <div class="popup-prod-info">
+              <div class="popup-prod-name">Nike Air Max 270 Masculino Esportivo</div>
+              <span class="popup-prod-sold">4.238 vendidos</span>
+            </div>
+            <span class="popup-prod-price">R$289</span>
+          </div>
+          <div class="popup-product-row">
+            <span class="popup-rank silver">2</span>
+            <div class="popup-prod-info">
+              <div class="popup-prod-name">Adidas Ultraboost 22 Running</div>
+              <span class="popup-prod-sold">3.127 vendidos</span>
+            </div>
+            <span class="popup-prod-price">R$249</span>
+          </div>
+          <div class="popup-product-row">
+            <span class="popup-rank bronze">3</span>
+            <div class="popup-prod-info">
+              <div class="popup-prod-name">Tênis Esportivo Genérico Academia</div>
+              <span class="popup-prod-sold">2.891 vendidos</span>
+            </div>
+            <span class="popup-prod-price">R$89</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="popup-btn primary">Abrir análise completa</button>
+
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ POPUP — Auth/Login Screen ══════════════════ -->
+<div>
+<div class="label">Tela de Login (sem marketplace)</div>
+<div class="sc-popup neutral">
+  <div class="popup-header">
+    <div class="popup-logo-mark">
+      <!-- Real: SCLogo-blueTheme.png -->
+      <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="14" fill="#3b82f6"/><text x="18" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="white">S</text></svg>
+    </div>
+    <div class="popup-logo-typo">
+      <!-- Real: SCLogoTypo-minimalBlack.png -->
+      <span style="font-size:15px;font-weight:800;color:#1a2433;letter-spacing:-0.5px">Seller Center</span>
+    </div>
+  </div>
+  <div class="popup-auth">
+    <svg viewBox="0 0 48 48" width="48" height="48" class="popup-auth-logo"><circle cx="24" cy="24" r="20" fill="#3b82f6"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="900" fill="white">S</text></svg>
+    <div class="popup-auth-title">Bem-vindo ao Seller Center</div>
+    <div class="popup-auth-sub">Entre com seu email para acessar a análise de mercado</div>
+    <input class="popup-auth-input" type="email" placeholder="seu@email.com">
+    <input class="popup-auth-input" type="password" placeholder="Senha">
+    <button class="popup-btn primary" style="background:#3b82f6;border-color:transparent">Entrar</button>
+    <div style="font-size:10px;color:#a0afc0">Ainda não tem conta? <span style="color:#3b82f6;cursor:pointer">Cadastre-se</span></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════ POPUP — Amazon ══════════════════ -->
+<div>
+<div class="label">Amazon — Análise ativa</div>
+<div class="sc-popup amazon">
+  <div class="popup-header">
+    <div class="popup-logo-mark">
+      <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="14" fill="#ff9900"/><text x="18" y="23" text-anchor="middle" font-size="14" font-weight="900" fill="#1a1a1a">A</text></svg>
+    </div>
+    <div class="popup-logo-typo">
+      <span style="font-size:15px;font-weight:800;color:#c97000;letter-spacing:-0.5px">Seller Center</span>
+    </div>
+    <div class="popup-header-right">
+      <div class="popup-mp-dot"></div>
+      <span class="popup-mp-label">Amazon</span>
+      <button class="popup-settings-btn">⚙</button>
+    </div>
+  </div>
+  <div class="popup-tabs">
+    <div class="popup-tab active">Análise</div>
+    <div class="popup-tab">Ranking</div>
+    <div class="popup-tab">Conta</div>
+  </div>
+  <div class="popup-body">
+    <div class="popup-card">
+      <div class="popup-card-header">
+        <span class="popup-card-title">Busca atual</span>
+        <span style="font-size:10px;color:#a0afc0">suplemento whey</span>
+        <span class="popup-card-badge">312 prod.</span>
+      </div>
+      <div class="popup-card-body">
+        <div class="popup-stat-grid">
+          <div class="popup-stat">
+            <span class="popup-stat-label">Preço méd.</span>
+            <span class="popup-stat-val hi">R$94</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">Rating méd.</span>
+            <span class="popup-stat-val">4.5</span>
+            <span class="popup-stat-sub">★</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">Best Seller</span>
+            <span class="popup-stat-val">18%</span>
+          </div>
+          <div class="popup-stat">
+            <span class="popup-stat-label">A. Choice</span>
+            <span class="popup-stat-val">9%</span>
+          </div>
+        </div>
+        <div class="popup-score">
+          <span class="popup-score-num">82</span>
+          <div class="popup-score-body">
+            <div class="popup-score-label">Score de oportunidade</div>
+            <div class="popup-score-bar"><div class="popup-score-fill" style="width:82%"></div></div>
+            <div class="popup-score-grade" style="margin-top:3px">Alta oportunidade</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="popup-btn primary">Abrir análise completa</button>
+  </div>
+</div>
+</div>
+
+</body>
+</html>

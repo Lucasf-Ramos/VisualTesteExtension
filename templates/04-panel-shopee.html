@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Filter Panel — Shopee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f0f0; padding: 20px; }
+
+  :root {
+    --sc:      #ee4d2d;
+    --sc-text: #ee4d2d;
+    --sc-on:   #ffffff;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --scbd2:   #c8d4e6;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  /* ── FILTER PANEL ── */
+  #sc-panel {
+    width: 100%;
+    background: #f8fafc;
+    border-top: 1px solid var(--scbd);
+    border-bottom: 1px solid var(--scbd);
+    padding: 12px 16px;
+    font-size: 12px; color: var(--sctx);
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+  }
+
+  .sc-panel-section  { display: flex; flex-direction: column; gap: 7px; min-width: 160px; }
+  .sc-panel-title    { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .6px; }
+  .sc-sort-btns      { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sc-sort-btn {
+    background: var(--scbg2); border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sc-sort-btn:hover  { border-color: var(--sc); color: var(--sctx); background: #fff; }
+  .sc-sort-btn.active { background: var(--sc); color: var(--sc-on); border-color: transparent; }
+
+  .sc-fl-row   { display: flex; flex-direction: column; gap: 5px; min-width: 160px; }
+  .sc-fl-label { font-size: 10px; color: var(--scmt2); display: flex; justify-content: space-between; align-items: center; }
+  .sc-fl-label span { color: var(--sc-text); font-weight: 700; font-size: 11px; }
+  .sc-range {
+    width: 100%; -webkit-appearance: none; height: 3px;
+    background: var(--scbd); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .sc-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px;
+    background: var(--sc); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--sc);
+  }
+  .sc-chk-row { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--scmt2); font-size: 11px; }
+  .sc-chk-row:hover { color: var(--sctx); }
+  .sc-chk-row input { accent-color: var(--sc); cursor: pointer; width: 13px; height: 13px; }
+  .sc-vc   { font-size: 10px; color: var(--scmt); }
+  .sc-vc b { color: var(--sc-text); font-weight: 700; }
+  .sc-reset {
+    background: none; border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; font-family: inherit; align-self: flex-start;
+  }
+  .sc-reset:hover { border-color: var(--sc); color: var(--sctx); background: #fff; }
+
+  /* Mini bar charts */
+  .sc-chart-wrap  { min-width: 175px; }
+  .sc-chart-title { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; cursor: help; }
+  .sc-chart       { display: flex; flex-direction: column; gap: 4px; }
+  .sc-br-row      { display: flex; align-items: center; gap: 6px; }
+  .sc-br-lbl      { font-size: 9px; color: var(--scmt2); width: 60px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-br-track    { flex: 1; height: 4px; background: var(--scbd); border-radius: 2px; overflow: hidden; }
+  .sc-br-fill     { height: 100%; border-radius: 2px; background: var(--sc); opacity: .55; }
+  .sc-br-fill.hi  { opacity: .9; }
+  .sc-br-cnt      { font-size: 9px; color: var(--scmt); width: 18px; text-align: right; }
+
+  /* Concorrência cards */
+  .sc-conc-cards { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sc-conc-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--scbd); background: var(--scbg);
+    min-width: 52px;
+  }
+  .sc-conc-card:hover  { border-color: var(--sc); background: var(--scbg2); }
+  .sc-conc-card.active { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, #fff); }
+  .sc-conc-card .cc-val { font-size: 14px; font-weight: 800; color: var(--sctx); line-height: 1; }
+  .sc-conc-card .cc-lbl { font-size: 8px; color: var(--scmt); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+  .sc-conc-card.green .cc-val { color: #16a34a; }
+  .sc-conc-card.amber .cc-val { color: #d97706; }
+  .sc-conc-card.red   .cc-val { color: #dc2626; }
+
+  /* Date cards */
+  .sc-date-cards { display: flex; gap: 5px; }
+  .sc-date-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 10px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--scbd); background: var(--scbg); min-width: 52px;
+  }
+  .sc-date-card:hover  { border-color: var(--sc); }
+  .sc-date-card.active { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, #fff); }
+  .sc-date-card .dc-val { font-size: 14px; font-weight: 800; line-height: 1; }
+  .sc-date-card .dc-lbl { font-size: 8px; color: var(--scmt); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; text-align: center; }
+  .sc-date-card.new { border-color: #bbf7d0; background: #f0fdf4; }
+  .sc-date-card.mid { border-color: #fde68a; background: #fffbeb; }
+  .sc-date-card.old { border-color: #fecaca; background: #fef2f2; }
+  .sc-date-card.new .dc-val { color: #16a34a; }
+  .sc-date-card.mid .dc-val { color: #d97706; }
+  .sc-date-card.old .dc-val { color: #dc2626; }
+
+  /* Mini stats */
+  .sc-mini-stats { display: flex; flex-direction: column; gap: 4px; }
+  .sc-mini-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
+  .sc-mini-stat .ms-k { color: var(--scmt2); }
+  .sc-mini-stat .ms-v { font-weight: 700; color: var(--sctx); }
+  .sc-mini-stat .ms-v.hi { color: var(--sc-text); }
+
+  /* Hbar chart */
+  .sc-hbar-chart { display: flex; flex-direction: column; gap: 5px; padding: 2px 0; }
+  .sc-hbar-row   { display: flex; align-items: center; gap: 6px; }
+  .sc-hbar-lbl   { font-size: 9px; color: var(--scmt2); width: 52px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .sc-hbar-track { flex: 1; height: 10px; background: var(--scbd); border-radius: 5px; overflow: hidden; }
+  .sc-hbar-fill  { height: 100%; border-radius: 5px; background: var(--sc); opacity: .75; }
+  .sc-hbar-fill--rating { background: #3b82f6; }
+  .sc-hbar-count { font-size: 9px; color: var(--scmt); width: 18px; text-align: left; flex-shrink: 0; }
+
+  /* Keyword section */
+  .sc-kw-section { min-width: 200px; max-width: 280px; }
+  .sc-kw-list    { display: flex; flex-direction: column; gap: 3px; max-height: 120px; overflow-y: auto; scrollbar-width: thin; }
+  .sc-kw-list::-webkit-scrollbar { width: 3px; }
+  .sc-kw-list::-webkit-scrollbar-thumb { background: var(--scbd); border-radius: 2px; }
+  .sc-kw-row  { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 0; border-radius: 3px; }
+  .sc-kw-row:hover { background: var(--scbg2); padding: 2px 4px; }
+  .sc-kw-num  { font-size: 8px; color: var(--scmt); width: 14px; text-align: right; flex-shrink: 0; }
+  .sc-kw-word { font-size: 10px; font-weight: 600; color: var(--sctx); flex: 1; }
+  .sc-kw-bar  { width: 40px; height: 3px; background: var(--scbd); border-radius: 2px; overflow: hidden; flex-shrink: 0; }
+  .sc-kw-fill { height: 100%; background: var(--sc); opacity: .5; border-radius: 2px; }
+  .sc-kw-freq { font-size: 8px; color: var(--scmt); width: 22px; text-align: right; flex-shrink: 0; }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SC FILTER PANEL — Shopee -->
+<div id="sc-panel">
+
+  <!-- Ordenação -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Ordenar por</div>
+    <div class="sc-sort-btns">
+      <button class="sc-sort-btn active">Rank</button>
+      <button class="sc-sort-btn">Preço ↑</button>
+      <button class="sc-sort-btn">Preço ↓</button>
+      <button class="sc-sort-btn">Vendas</button>
+      <button class="sc-sort-btn">Score</button>
+      <button class="sc-sort-btn">Avaliação</button>
+      <button class="sc-sort-btn">
+        <!-- chama.png -->
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+        Best Sellers
+      </button>
+      <button class="sc-sort-btn">Novos</button>
+    </div>
+  </div>
+
+  <!-- Filtro de preço -->
+  <div class="sc-fl-row">
+    <div class="sc-panel-title">Preço máximo</div>
+    <div class="sc-fl-label">
+      Até <span>R$ 300</span>
+    </div>
+    <input type="range" class="sc-range" min="0" max="1000" value="300">
+    <div class="sc-vc">Visíveis: <b>187</b> / 248</div>
+  </div>
+
+  <!-- Filtro de vendas -->
+  <div class="sc-fl-row">
+    <div class="sc-panel-title">Vendas mínimas</div>
+    <div class="sc-fl-label">
+      Mínimo <span>100</span>
+    </div>
+    <input type="range" class="sc-range" min="0" max="5000" value="100">
+  </div>
+
+  <!-- Checkboxes -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Filtros</div>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- caixa-de-entrega.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+      Só FULL
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- simbolo-de-camera.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 3l-2 4H10L8 3"/><circle cx="12" cy="14" r="3"/></svg>
+      Com vídeo
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox" checked>
+      <!-- forma-de-etiqueta.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      Com desconto
+    </label>
+    <button class="sc-reset">Limpar filtros</button>
+  </div>
+
+  <!-- Concorrência cards -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Vendedores únicos</div>
+    <div class="sc-conc-cards">
+      <button class="sc-conc-card green active">
+        <span class="cc-val">42</span>
+        <span class="cc-lbl">≤ 20</span>
+      </button>
+      <button class="sc-conc-card amber">
+        <span class="cc-val">89</span>
+        <span class="cc-lbl">21–50</span>
+      </button>
+      <button class="sc-conc-card red">
+        <span class="cc-val">117</span>
+        <span class="cc-lbl">50+</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Data de criação -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Criado há</div>
+    <div class="sc-date-cards">
+      <button class="sc-date-card new">
+        <span class="dc-val">31</span>
+        <span class="dc-lbl">≤ 6m</span>
+      </button>
+      <button class="sc-date-card mid active">
+        <span class="dc-val">74</span>
+        <span class="dc-lbl">6–12m</span>
+      </button>
+      <button class="sc-date-card old">
+        <span class="dc-val">143</span>
+        <span class="dc-lbl">> 1 ano</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mini stats -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-panel-title">Estatísticas da busca</div>
+    <div class="sc-mini-stats">
+      <div class="sc-mini-stat">
+        <span class="ms-k"><!-- cart --> Vendas totais*</span>
+        <span class="ms-v hi">47.3k</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- camera --> Com vídeo
+        </span>
+        <span class="ms-v">12% (30)</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- etiqueta --> Com desconto
+        </span>
+        <span class="ms-v">68% (169)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribuição de preços (hbar chart) -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-chart-title">Dist. de preços</div>
+    <div class="sc-hbar-chart">
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$0–50</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:18%"></div></div>
+        <span class="sc-hbar-count">18</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$51–100</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:35%"></div></div>
+        <span class="sc-hbar-count">35</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$101–200</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:72%"></div></div>
+        <span class="sc-hbar-count">72</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$201–300</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:50%"></div></div>
+        <span class="sc-hbar-count">50</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$300+</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:30%"></div></div>
+        <span class="sc-hbar-count">30</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Palavras-chave frequentes -->
+  <div class="sc-panel-section sc-kw-section">
+    <div class="sc-panel-title">Keywords frequentes</div>
+    <div class="sc-kw-list">
+      <div class="sc-kw-row">
+        <span class="sc-kw-num">1</span>
+        <span class="sc-kw-word">masculino</span>
+        <div class="sc-kw-bar"><div class="sc-kw-fill" style="width:100%"></div></div>
+        <span class="sc-kw-freq">248×</span>
+      </div>
+      <div class="sc-kw-row">
+        <span class="sc-kw-num">2</span>
+        <span class="sc-kw-word">tênis</span>
+        <div class="sc-kw-bar"><div class="sc-kw-fill" style="width:95%"></div></div>
+        <span class="sc-kw-freq">236×</span>
+      </div>
+      <div class="sc-kw-row">
+        <span class="sc-kw-num">3</span>
+        <span class="sc-kw-word">esportivo</span>
+        <div class="sc-kw-bar"><div class="sc-kw-fill" style="width:62%"></div></div>
+        <span class="sc-kw-freq">154×</span>
+      </div>
+      <div class="sc-kw-row">
+        <span class="sc-kw-num">4</span>
+        <span class="sc-kw-word">running</span>
+        <div class="sc-kw-bar"><div class="sc-kw-fill" style="width:44%"></div></div>
+        <span class="sc-kw-freq">109×</span>
+      </div>
+      <div class="sc-kw-row">
+        <span class="sc-kw-num">5</span>
+        <span class="sc-kw-word">academia</span>
+        <div class="sc-kw-bar"><div class="sc-kw-fill" style="width:28%"></div></div>
+        <span class="sc-kw-freq">70×</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

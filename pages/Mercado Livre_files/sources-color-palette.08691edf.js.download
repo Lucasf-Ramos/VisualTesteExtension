@@ -1,0 +1,2 @@
+"use strict";(self.__LOADABLE_LOADED_CHUNKS__=self.__LOADABLE_LOADED_CHUNKS__||[]).push([[9799],{91048(e,s,_){_.r(s),_.d(s,{default:()=>A});var a=_(89379),c=(_(96540),_(32485)),i=_.n(c),l=_(64238),t=_(74848);const A=e=>(0,t.jsx)(l.k,(0,a.A)((0,a.A)({},e),{},{className:i()("ui-search-icon ui-search-icon--color-palette",e.className),width:"24",height:"24",viewBox:"0 0 24 24",fill:"none"}))}}]);
+//# sourceMappingURL=sources-color-palette.08691edf.js.map

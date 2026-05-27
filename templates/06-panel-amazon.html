@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Filter Panel — Amazon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f0f0; padding: 20px; }
+
+  :root {
+    --sc:      #ff9900;
+    --sc-text: #c97000;
+    --sc-on:   #1a1a1a;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  #sc-panel {
+    width: 100%; background: #f8fafc;
+    border-top: 1px solid var(--scbd); border-bottom: 1px solid var(--scbd);
+    padding: 12px 16px; font-size: 12px; color: var(--sctx);
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;
+  }
+  .sc-panel-section  { display: flex; flex-direction: column; gap: 7px; min-width: 160px; }
+  .sc-panel-title    { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .6px; }
+  .sc-sort-btns      { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sc-sort-btn {
+    background: var(--scbg2); border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sc-sort-btn:hover  { border-color: var(--sc); color: var(--sctx); background: #fff; }
+  .sc-sort-btn.active { background: var(--sc); color: var(--sc-on); border-color: transparent; }
+  .sc-fl-row   { display: flex; flex-direction: column; gap: 5px; min-width: 160px; }
+  .sc-fl-label { font-size: 10px; color: var(--scmt2); display: flex; justify-content: space-between; align-items: center; }
+  .sc-fl-label span { color: var(--sc-text); font-weight: 700; font-size: 11px; }
+  .sc-range {
+    width: 100%; -webkit-appearance: none; height: 3px;
+    background: var(--scbd); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .sc-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px;
+    background: var(--sc); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--sc);
+  }
+  .sc-chk-row { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--scmt2); font-size: 11px; }
+  .sc-chk-row input { accent-color: var(--sc); cursor: pointer; width: 13px; height: 13px; }
+  .sc-vc   { font-size: 10px; color: var(--scmt); }
+  .sc-vc b { color: var(--sc-text); font-weight: 700; }
+  .sc-reset {
+    background: none; border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; padding: 4px 9px; border-radius: 5px; cursor: pointer; font-family: inherit; align-self: flex-start;
+  }
+  .sc-conc-cards { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sc-conc-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--scbd); background: var(--scbg); min-width: 52px;
+  }
+  .sc-conc-card.active { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, #fff); }
+  .sc-conc-card .cc-val { font-size: 14px; font-weight: 800; color: var(--sctx); line-height: 1; }
+  .sc-conc-card .cc-lbl { font-size: 8px; color: var(--scmt); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+  .sc-conc-card.green .cc-val { color: #16a34a; }
+  .sc-conc-card.amber .cc-val { color: #d97706; }
+  .sc-conc-card.red   .cc-val { color: #dc2626; }
+  .sc-chart-wrap  { min-width: 175px; }
+  .sc-chart-title { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .sc-mini-stats  { display: flex; flex-direction: column; gap: 4px; }
+  .sc-mini-stat   { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
+  .sc-mini-stat .ms-k { color: var(--scmt2); }
+  .sc-mini-stat .ms-v { font-weight: 700; color: var(--sctx); }
+  .sc-mini-stat .ms-v.hi { color: var(--sc-text); }
+  .sc-hbar-chart { display: flex; flex-direction: column; gap: 5px; padding: 2px 0; }
+  .sc-hbar-row   { display: flex; align-items: center; gap: 6px; }
+  .sc-hbar-lbl   { font-size: 9px; color: var(--scmt2); width: 52px; text-align: right; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .sc-hbar-track { flex: 1; height: 10px; background: var(--scbd); border-radius: 5px; overflow: hidden; }
+  .sc-hbar-fill  { height: 100%; border-radius: 5px; background: var(--sc); opacity: .75; }
+  .sc-hbar-count { font-size: 9px; color: var(--scmt); width: 18px; flex-shrink: 0; }
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SC FILTER PANEL — Amazon -->
+<!-- NOTE: Amazon has exclusive filters: BSR (Best Seller Rank), FBA %, Prime, A+ content -->
+<div id="sc-panel">
+
+  <!-- Ordenação -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Ordenar por</div>
+    <div class="sc-sort-btns">
+      <button class="sc-sort-btn active">Rank</button>
+      <button class="sc-sort-btn">Preço ↑</button>
+      <button class="sc-sort-btn">Preço ↓</button>
+      <button class="sc-sort-btn">Avaliação</button>
+      <button class="sc-sort-btn">Score</button>
+      <button class="sc-sort-btn">
+        <!-- chama.png -->
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+        Best Sellers
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtro de preço -->
+  <div class="sc-fl-row">
+    <div class="sc-panel-title">Preço máximo</div>
+    <div class="sc-fl-label">Até <span>R$ 200</span></div>
+    <input type="range" class="sc-range" min="0" max="1000" value="200">
+    <div class="sc-vc">Visíveis: <b>241</b> / 312</div>
+  </div>
+
+  <!-- Filtros exclusivos Amazon -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Filtros Amazon</div>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- chama.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="color:#dc2626"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+      Só Mais Vendido (BSR)
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- carrinho.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+      Amazon Vendedor
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox" checked>
+      <!-- etiqueta.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      Amazon's Choice
+    </label>
+    <button class="sc-reset">Limpar filtros</button>
+  </div>
+
+  <!-- Concorrência BSR -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">BSR Range</div>
+    <div class="sc-conc-cards">
+      <button class="sc-conc-card green active">
+        <span class="cc-val">28</span>
+        <span class="cc-lbl">Top 100</span>
+      </button>
+      <button class="sc-conc-card amber">
+        <span class="cc-val">87</span>
+        <span class="cc-lbl">101–1k</span>
+      </button>
+      <button class="sc-conc-card red">
+        <span class="cc-val">197</span>
+        <span class="cc-lbl">1k+</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mini stats Amazon-specific -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-panel-title">Resumo</div>
+    <div class="sc-mini-stats">
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- chama --> Mais Vendido %
+        </span>
+        <span class="ms-v hi">18%</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- etiqueta --> A. Choice %
+        </span>
+        <span class="ms-v hi">9%</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- camera --> Com fotos A+
+        </span>
+        <span class="ms-v">41% (128)</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">★ Rating médio</span>
+        <span class="ms-v yellow" style="color:#b45309">4.5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dist. de preços -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-chart-title">Dist. de preços</div>
+    <div class="sc-hbar-chart">
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$0–50</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:30%"></div></div>
+        <span class="sc-hbar-count">30</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$51–100</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:100%"></div></div>
+        <span class="sc-hbar-count">100</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$101–200</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:80%"></div></div>
+        <span class="sc-hbar-count">80</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$200+</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:35%"></div></div>
+        <span class="sc-hbar-count">35</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

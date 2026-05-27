@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Product Detail Panel — Amazon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #e5e7eb; padding: 20px; }
+
+  :root {
+    --sc:      #ff9900;
+    --sc-text: #c97000;
+    --sc-on:   #1a1a1a;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  #sc-detail-wrapper { width: 100%; padding: 0 0 16px; }
+  #sc-detail-panel { background: var(--scbg); border: 1px solid var(--scbd); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(26,36,51,.08); }
+
+  .sc-dp-header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--scbg2); border-bottom: 1px solid var(--scbd); }
+  .sc-dp-logo { background: var(--sc); color: var(--sc-on); font-weight: 900; font-size: 10px; padding: 3px 7px; border-radius: 5px; display: flex; align-items: center; gap: 5px; }
+  .sc-dp-header-title { font-size: 12px; font-weight: 700; color: var(--sctx); flex: 1; }
+  .sc-dp-close { margin-left: auto; background: none; border: 1px solid var(--scbd); border-radius: 5px; color: var(--scmt); cursor: pointer; font-size: 15px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+
+  .sc-dp-top-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 14px 8px; }
+  .sc-dp-stat-box { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--scbd); background: var(--scbg); min-width: 120px; flex-shrink: 0; }
+  .sc-dp-stat-box.sold   { border-color: #f59e0b; background: #fffbeb; }
+  .sc-dp-stat-box.rating { border-color: #3b82f6; background: #eff6ff; }
+  .sc-dp-stat-icon { font-size: 20px; line-height: 1; }
+  .sc-dp-stat-body { display: flex; flex-direction: column; gap: 1px; }
+  .sc-dp-stat-label { font-size: 9px; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .sc-dp-stat-val   { font-size: 20px; font-weight: 900; color: var(--sctx); line-height: 1.1; letter-spacing: -.5px; }
+  .sc-dp-stat-sub   { font-size: 10px; font-weight: 600; color: var(--scmt2); margin-left: 4px; align-self: flex-end; }
+  .sc-dp-act-btns { margin-left: auto; display: flex; gap: 8px; }
+  .sc-dp-act-btn { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  .sc-dp-act-btn.supplier { background: #2563eb; color: #fff; }
+  .sc-dp-act-btn.photos   { background: #ea580c; color: #fff; }
+
+  .sc-dp-cards-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 10px; }
+  .sc-dp-card { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--scbd); background: var(--scbg); flex: 1 1 90px; min-width: 90px; }
+  .sc-dp-card.vendas { border-color: #86efac; background: #f0fdf4; }
+  .sc-dp-card-label { font-size: 10px; color: var(--scmt2); font-weight: 600; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .sc-dp-card-main  { font-size: 16px; font-weight: 900; color: var(--sctx); line-height: 1.1; letter-spacing: -.3px; }
+  .sc-dp-card-main.hi { color: var(--sc-text); }
+  .sc-dp-card-sub   { font-size: 10px; color: var(--scmt2); }
+
+  .sc-dp-fin-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 0 14px 10px; }
+  .sc-dp-fin-box { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--scbd); background: var(--scbg); flex: 1 1 90px; min-width: 90px; text-align: center; }
+  .sc-dp-fin-box.recebe { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 5%, #fff); }
+  .sc-dp-fin-icon  { font-size: 14px; font-weight: 900; color: var(--scmt2); }
+  .sc-dp-fin-label { font-size: 9px; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .sc-fin-inp { width: 44px; padding: 3px 4px; text-align: center; border: 1px solid var(--scbd); border-radius: 5px; background: var(--scbg2); color: var(--sctx); font-size: 12px; font-weight: 700; font-family: inherit; outline: none; }
+  .sc-fin-pct { font-size: 11px; color: var(--scmt); }
+  .sc-dp-fin-val { font-size: 13px; font-weight: 800; }
+  .sc-dp-fin-val-big { font-size: 18px; font-weight: 900; color: var(--sc-text); letter-spacing: -.5px; }
+  .sc-dp-fin-margem.green { color: #16a34a; font-size: 9px; font-weight: 600; }
+  .sc-dp-faturamento { flex: 1 1 160px; min-width: 160px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 900; cursor: default; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+
+  .sc-dp-tags-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 0 14px 6px; }
+  .sc-dp-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; border: 1.5px solid; }
+  .sc-dp-tag.green { color: #16a34a; border-color: #86efac; background: #f0fdf4; }
+  .sc-dp-tag.amber { color: #92400e; border-color: #fde68a; background: #fffbeb; }
+  .sc-dp-tag.red   { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+  .sc-dp-tag.orange { color: #c2410c; border-color: #fed7aa; background: #fff7ed; }
+
+  .sc-dp-cats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px 12px; border-top: 1px solid var(--scbd); }
+  .sc-dp-cats-label { font-size: 10px; color: var(--scmt2); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; flex-basis: 100%; margin-bottom: 2px; }
+  .sc-dp-cat-chip { padding: 3px 10px; border-radius: 20px; border: 1px solid var(--scbd); background: var(--scbg2); font-size: 11px; font-weight: 600; color: var(--sctx); }
+
+  .sc-dp-collapsible { border: none; border-top: 1px solid var(--scbd); margin: 0; padding: 0; }
+  .sc-dp-collapsible-title { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; cursor: pointer; font-size: 10px; font-weight: 700; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; }
+  .sc-dp-section { padding: 8px 14px 10px; border-top: 1px solid var(--scbd); }
+  .sc-dp-neg-item { font-size: 11px; color: var(--sctx); padding: 5px 8px; border-left: 3px solid #dc2626; background: #fef2f2; border-radius: 0 4px 4px 0; margin-bottom: 4px; line-height: 1.4; font-style: italic; }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+  .inp-wrap { display: flex; align-items: center; gap: 3px; justify-content: center; }
+
+  /* Amazon-specific: BSR row */
+  .sc-dp-bsr-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 14px; }
+  .sc-dp-bsr-item { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 5px; background: #fff7ed; border: 1px solid #fed7aa; font-size: 10px; }
+  .sc-dp-bsr-item .bsr-cat { color: var(--scmt2); font-weight: 500; }
+  .sc-dp-bsr-item .bsr-rank { color: var(--sc-text); font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div id="sc-detail-wrapper">
+<div id="sc-detail-panel">
+
+  <!-- Header -->
+  <div class="sc-dp-header">
+    <span class="sc-dp-logo">
+      <!-- SCLogo-AmazonTheme.png inside orange pill -->
+      <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="#1a1a1a"><circle cx="12" cy="12" r="8"/></svg>
+      Amazon
+    </span>
+    <span class="sc-dp-header-title">Growth Supplements Whey Protein 900g Chocolate Swiss — ASIN: B08XYZ1234</span>
+    <button class="sc-dp-close">×</button>
+  </div>
+
+  <!-- BSR badges (Amazon-exclusive) -->
+  <div class="sc-dp-bsr-row">
+    <div class="sc-dp-bsr-item">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="#c97000"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+      <span class="bsr-cat">Suplementos</span>
+      <span class="bsr-rank">#4</span>
+    </div>
+    <div class="sc-dp-bsr-item">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="#c97000"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+      <span class="bsr-cat">Proteínas</span>
+      <span class="bsr-rank">#1</span>
+    </div>
+    <div class="sc-dp-bsr-item">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c97000" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/></svg>
+      <span class="bsr-cat">Amazon's Choice</span>
+    </div>
+  </div>
+
+  <!-- Top stats -->
+  <div class="sc-dp-top-row">
+    <div class="sc-dp-stat-box rating">
+      <span class="sc-dp-stat-icon">★</span>
+      <div class="sc-dp-stat-body">
+        <span class="sc-dp-stat-label">Avaliação</span>
+        <div style="display:flex;align-items:baseline">
+          <span class="sc-dp-stat-val">4.7</span>
+          <span class="sc-dp-stat-sub">3.4k rev.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-dp-stat-box sold">
+      <span class="sc-dp-stat-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+      </span>
+      <div class="sc-dp-stat-body">
+        <span class="sc-dp-stat-label">Estoque</span>
+        <div style="display:flex;align-items:baseline">
+          <span class="sc-dp-stat-val">847</span>
+          <span class="sc-dp-stat-sub">unid.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-dp-act-btns">
+      <button class="sc-dp-act-btn supplier" title="Buscar fornecedor">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="sc-dp-act-btn photos" title="Baixar imagens do produto">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="2" y="7" width="20" height="15" rx="2"/><circle cx="12" cy="14" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tags: Amazon-specific -->
+  <div class="sc-dp-tags-row">
+    <span class="sc-dp-tag amber">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="color:inherit"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+      Mais Vendido
+    </span>
+    <span class="sc-dp-tag amber">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      Amazon's Choice
+    </span>
+    <span class="sc-dp-tag green">FBA</span>
+    <span class="sc-dp-tag green">Prime</span>
+    <span class="sc-dp-tag green">A+ Content</span>
+    <span class="sc-dp-tag orange">
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      Marca Growth
+    </span>
+  </div>
+
+  <!-- Info cards -->
+  <div class="sc-dp-cards-row">
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        Preço
+      </span>
+      <span class="sc-dp-card-main hi">R$ 79,90</span>
+      <span class="sc-dp-card-sub">-20% de R$ 99,90</span>
+    </div>
+
+    <div class="sc-dp-card vendas">
+      <span class="sc-dp-card-label">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        Vendas/mês
+      </span>
+      <span class="sc-dp-card-main" style="color:#16a34a">~1.2k</span>
+      <span class="sc-dp-card-sub">estimado</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        Vendedor
+      </span>
+      <span class="sc-dp-card-main" style="font-size:13px">Amazon.com.br</span>
+      <span class="sc-dp-card-sub">Vendido pela Amazon</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><circle cx="12" cy="14" r="3"/></svg>
+        Fotos
+      </span>
+      <span class="sc-dp-card-main">8</span>
+      <span class="sc-dp-card-sub">+ 1 vídeo</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">Variações</span>
+      <span class="sc-dp-card-main">4</span>
+      <span class="sc-dp-card-sub">sabores</span>
+    </div>
+  </div>
+
+  <!-- Financial calculator -->
+  <div class="sc-dp-fin-row">
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">%</span>
+      <span class="sc-dp-fin-label">Comissão</span>
+      <div class="inp-wrap">
+        <input class="sc-fin-inp" type="number" value="15">
+        <span class="sc-fin-pct">%</span>
+      </div>
+      <span class="sc-dp-fin-val">+ R$ 2,50</span>
+    </div>
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">📦</span>
+      <span class="sc-dp-fin-label">Custo</span>
+      <div class="inp-wrap">
+        <span class="sc-fin-pct">R$</span>
+        <input class="sc-fin-inp" type="number" value="25">
+      </div>
+    </div>
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">🚚</span>
+      <span class="sc-dp-fin-label">FBA Fee</span>
+      <div class="inp-wrap">
+        <span class="sc-fin-pct">R$</span>
+        <input class="sc-fin-inp" type="number" value="8">
+      </div>
+    </div>
+    <div class="sc-dp-fin-box recebe">
+      <span class="sc-dp-fin-icon">💰</span>
+      <span class="sc-dp-fin-label">Recebe</span>
+      <span class="sc-dp-fin-val-big">R$ 57,40</span>
+      <span class="sc-dp-fin-margem green">Margem: 40%</span>
+    </div>
+    <button class="sc-dp-faturamento" style="padding:10px">
+      Fat. Estimado: R$ 82.7k/mês
+    </button>
+  </div>
+
+  <!-- Categorias -->
+  <div class="sc-dp-cats-row">
+    <span class="sc-dp-cats-label">Categorias</span>
+    <span class="sc-dp-cat-chip">Esporte e Lazer</span>
+    <span class="sc-dp-cat-chip">Suplementos</span>
+    <span class="sc-dp-cat-chip">Proteínas</span>
+    <span class="sc-dp-cat-chip">Whey Protein</span>
+  </div>
+
+  <!-- Reviews negativos -->
+  <details class="sc-dp-collapsible" open>
+    <summary class="sc-dp-collapsible-title">Reviews Negativos (2) ▾</summary>
+    <div class="sc-dp-section">
+      <div class="sc-dp-neg-item">"Sabor veio completamente diferente do chocolate suíço anunciado"</div>
+      <div class="sc-dp-neg-item">"A embalagem chegou estufada, sinal de umidade"</div>
+    </div>
+  </details>
+
+</div>
+</div>
+
+</body>
+</html>

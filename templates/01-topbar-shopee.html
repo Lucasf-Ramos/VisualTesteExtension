@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Top Bar — Shopee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f0f0; padding: 20px; }
+
+  :root {
+    --sc:      #ee4d2d;
+    --sc-text: #ee4d2d;
+    --sc-on:   #ffffff;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --scbd2:   #c8d4e6;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  /* TOP BAR */
+  #sc-bar {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 2px solid var(--sc);
+    height: 46px;
+    display: flex; align-items: center; gap: 0;
+    font-size: 12px; color: var(--sctx);
+    box-shadow: 0 1px 4px rgba(26,36,51,.08), 0 2px 10px rgba(26,36,51,.04);
+    user-select: none;
+  }
+
+  .sc-bar-brand {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px 0 14px; border-right: 1px solid var(--scbd);
+    height: 100%; flex-shrink: 0;
+  }
+  .sc-bar-logo {
+    width: 24px; height: 24px;
+    background: var(--sc);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .sc-bar-logo img { width: 18px; height: 18px; }
+  .sc-bar-kw   { font-size: 11px; color: var(--scmt); white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+  .sc-bar-kw b { color: var(--sctx); font-weight: 600; }
+
+  .sc-bar-stats {
+    display: flex; align-items: center; gap: 1px;
+    flex: 1; overflow-x: auto; overflow-y: hidden;
+    padding: 0 6px; height: 100%; scrollbar-width: none;
+  }
+  .sc-bstat {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 3px 10px; border-radius: 6px; cursor: help;
+    min-width: 64px; height: 36px; flex-shrink: 0;
+    transition: background .15s, border-color .15s; border: 1px solid transparent;
+  }
+  .sc-bstat:hover  { background: var(--scbg2); border-color: var(--scbd); }
+  .sc-bstat .bv    { font-size: 13px; font-weight: 700; line-height: 1; color: var(--sctx); letter-spacing: -0.3px; }
+  .sc-bstat .bv.accent { color: var(--sc-text); }
+  .sc-bstat .bv.green  { color: #16a34a; }
+  .sc-bstat .bv.yellow { color: #b45309; }
+  .sc-bstat .bv.red    { color: #dc2626; }
+  .sc-bstat .bl    { font-size: 9px; color: var(--scmt); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+
+  .sc-bar-divider { width: 1px; height: 20px; background: var(--scbd); flex-shrink: 0; margin: 0 4px; }
+
+  /* Score pill */
+  .sc-score-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; flex-shrink: 0;
+    font-size: 12px; font-weight: 700; cursor: help;
+    border: 1px solid; margin: 0 4px;
+  }
+  .sc-score-pill .sp-num  { font-size: 14px; font-weight: 800; letter-spacing: -0.5px; }
+  .sc-score-pill .sp-bar  { width: 36px; height: 3px; border-radius: 2px; overflow: hidden; }
+  .sc-score-pill .sp-fill { height: 100%; border-radius: 2px; }
+  .sc-score-pill .sp-lbl  { font-size: 10px; font-weight: 500; opacity: 0.85; }
+  .sc-score-pill.score-good { color: #15803d; background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.35); }
+  .sc-score-pill.score-good .sp-bar  { background: rgba(22,163,74,.20); }
+  .sc-score-pill.score-good .sp-fill { background: #16a34a; }
+  .sc-score-pill.score-mid  { color: #92400e; background: rgba(180,83,9,.10); border-color: rgba(180,83,9,.30); }
+  .sc-score-pill.score-mid  .sp-bar  { background: rgba(180,83,9,.20); }
+  .sc-score-pill.score-mid  .sp-fill { background: #d97706; }
+
+  .sc-bar-right { display: flex; align-items: center; gap: 5px; padding: 0 10px; flex-shrink: 0; border-left: 1px solid var(--scbd); height: 100%; }
+  .sc-bar-btn {
+    background: var(--scbg2); border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 5px;
+    cursor: pointer; transition: all .15s; white-space: nowrap; font-family: inherit;
+    letter-spacing: 0.1px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sc-bar-btn:hover  { border-color: var(--sc); color: var(--sctx); background: #fff; }
+  .sc-bar-btn.active { background: var(--sc); color: var(--sc-on); border-color: transparent; }
+  .sc-bar-close {
+    background: none; border: none; color: var(--scmt); font-size: 15px;
+    cursor: pointer; padding: 0 3px; line-height: 1;
+  }
+  .sc-bar-close:hover { color: var(--sctx); }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SC TOP BAR — Shopee Theme -->
+<div id="sc-bar">
+
+  <!-- Brand / Logo -->
+  <div class="sc-bar-brand">
+    <div class="sc-bar-logo">
+      <!-- Substitua pelo SCLogo-ShopeeTheme.png -->
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg>
+    </div>
+    <span class="sc-bar-kw">Busca: <b>tênis masculino</b></span>
+  </div>
+
+  <!-- Stats -->
+  <div class="sc-bar-stats">
+    <div class="sc-bstat" title="Total de produtos na busca">
+      <span class="bv">248</span>
+      <span class="bl">Produtos</span>
+    </div>
+
+    <div class="sc-bar-divider"></div>
+
+    <div class="sc-bstat" title="Preço médio dos produtos">
+      <span class="bv accent">R$127</span>
+      <span class="bl">Preço Méd.</span>
+    </div>
+
+    <div class="sc-bstat" title="Preço mínimo encontrado">
+      <span class="bv green">R$49</span>
+      <span class="bl">Mínimo</span>
+    </div>
+
+    <div class="sc-bstat" title="Preço máximo encontrado">
+      <span class="bv red">R$549</span>
+      <span class="bl">Máximo</span>
+    </div>
+
+    <div class="sc-bar-divider"></div>
+
+    <div class="sc-bstat" title="Média de vendas">
+      <span class="bv">1.2k</span>
+      <span class="bl">Vendas Méd.</span>
+    </div>
+
+    <div class="sc-bstat" title="Avaliação média">
+      <span class="bv yellow">★ 4.7</span>
+      <span class="bl">Rating</span>
+    </div>
+
+    <div class="sc-bar-divider"></div>
+
+    <!-- Score Pill -->
+    <div class="sc-score-pill score-good" title="Score de oportunidade de mercado">
+      <span class="sp-num">78</span>
+      <div class="sp-bar"><div class="sp-fill" style="width:78%"></div></div>
+      <span class="sp-lbl">Score</span>
+    </div>
+
+    <div class="sc-bar-divider"></div>
+
+    <div class="sc-bstat" title="Produtos com FULL logístico">
+      <span class="bv">34%</span>
+      <span class="bl">FULL</span>
+    </div>
+
+    <div class="sc-bstat" title="Produtos com vídeo">
+      <span class="bv">12%</span>
+      <span class="bl">Vídeo</span>
+    </div>
+  </div>
+
+  <!-- Right side buttons -->
+  <div class="sc-bar-right">
+    <button class="sc-bar-btn active">
+      <!-- icon: progressao-grafica.png -->
+      <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17l6-6 4 4 8-9"/><path d="M3 17l6-6 4 4 8-9" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Meu Anúncio
+    </button>
+    <button class="sc-bar-btn">
+      <!-- icon: pesquisa-de-lupa.png -->
+      <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Profunda
+    </button>
+    <button class="sc-bar-btn">Filtros</button>
+    <button class="sc-bar-close">×</button>
+  </div>
+
+</div>
+
+</body>
+</html>

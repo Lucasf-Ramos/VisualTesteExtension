@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Mini Popups — Estados de progresso e notificações</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #e5e7eb; padding: 30px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .group { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── Shared popup toast style ── */
+  .sc-toast {
+    width: 280px;
+    background: #fff; border: 1px solid #e8ecf2;
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(26,36,51,.12);
+    font-size: 11px; color: #1a2433;
+  }
+  .sc-toast-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #f8fafc;
+    border-bottom: 1px solid #e8ecf2;
+  }
+  .sc-toast-logo { display: flex; align-items: center; justify-content: center; border-radius: 4px; flex-shrink: 0; width: 20px; height: 20px; }
+  .sc-toast-title { font-size: 11px; font-weight: 700; color: #1a2433; }
+  .sc-toast-close { margin-left: auto; background: none; border: none; color: #a0afc0; font-size: 13px; cursor: pointer; line-height: 1; }
+  .sc-toast-body  { padding: 10px 12px; }
+
+  /* Progress bars */
+  .sc-prog-label  { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .sc-prog-text   { font-size: 10px; color: #5a6e8a; }
+  .sc-prog-pct    { font-size: 10px; font-weight: 700; }
+  .sc-prog-bar    { width: 100%; height: 5px; background: #e8ecf2; border-radius: 3px; overflow: hidden; }
+  .sc-prog-fill   { height: 100%; border-radius: 3px; transition: width .3s ease; }
+
+  /* Step list */
+  .sc-step-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .sc-step {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10px; color: #a0afc0;
+  }
+  .sc-step.done   { color: #16a34a; }
+  .sc-step.active { color: #1a2433; font-weight: 600; }
+  .sc-step-dot { width: 6px; height: 6px; border-radius: 50%; background: #e8ecf2; flex-shrink: 0; }
+  .sc-step.done   .sc-step-dot { background: #16a34a; }
+  .sc-step.active .sc-step-dot { background: #3b82f6; }
+
+  /* Stat rows */
+  .sc-mini-stats { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .sc-mini-stat-row { display: flex; align-items: center; justify-content: space-between; }
+  .sc-mini-stat-k { font-size: 10px; color: #a0afc0; }
+  .sc-mini-stat-v { font-size: 11px; font-weight: 700; color: #1a2433; }
+  .sc-mini-stat-v.hi { color: var(--sc-text, #1d4ed8); }
+  .sc-mini-stat-v.green { color: #16a34a; }
+
+  /* Found / Not found states */
+  .sc-found-banner {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+  }
+  .sc-found-icon { font-size: 24px; line-height: 1; }
+  .sc-found-body {}
+  .sc-found-title { font-size: 13px; font-weight: 900; }
+  .sc-found-title.green { color: #16a34a; }
+  .sc-found-title.red   { color: #dc2626; }
+  .sc-found-sub { font-size: 10px; color: #a0afc0; margin-top: 2px; }
+
+  /* Upgrade toast */
+  .sc-upgrade-toast {
+    width: 280px;
+    background: #fff; border: 1px solid #e8ecf2;
+    border-left: 3px solid #d97706;
+    border-radius: 9px; padding: 12px 14px;
+    font-size: 12px; color: #1a2433;
+    box-shadow: 0 4px 16px rgba(26,36,51,.10);
+    line-height: 1.5;
+  }
+  .sc-upgrade-title { font-weight: 700; color: #92400e; margin-bottom: 4px; }
+  .sc-upgrade-body  { font-size: 11px; color: #5a6e8a; }
+  .sc-upgrade-btn { display: inline-block; margin-top: 8px; padding: 5px 12px; background: #d97706; color: #fff; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; }
+
+  /* FAB */
+  .sc-fab {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #ee4d2d; color: #fff;
+    font-size: 11px; font-weight: 800;
+    border: 2px solid rgba(255,255,255,.28); cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,.28);
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ 1: DEEP SCAN em andamento ══ -->
+<div>
+  <div class="label">Deep Scan — Em andamento (Shopee)</div>
+  <div class="sc-toast" style="--sc:#ee4d2d; --sc-text:#ee4d2d;">
+    <div class="sc-toast-header">
+      <div class="sc-toast-logo" style="background:#ee4d2d">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg>
+      </div>
+      <span class="sc-toast-title">SC Deep Scan</span>
+      <button class="sc-toast-close">×</button>
+    </div>
+    <div class="sc-toast-body">
+      <div class="sc-prog-label">
+        <span class="sc-prog-text">Escaneando página 3 / 10...</span>
+        <span class="sc-prog-pct" style="color:#ee4d2d">30%</span>
+      </div>
+      <div class="sc-prog-bar"><div class="sc-prog-fill" style="width:30%;background:#ee4d2d"></div></div>
+      <div class="sc-step-list">
+        <div class="sc-step done"><div class="sc-step-dot"></div>Página 1 — 40 produtos</div>
+        <div class="sc-step done"><div class="sc-step-dot"></div>Página 2 — 40 produtos</div>
+        <div class="sc-step active"><div class="sc-step-dot"></div>Página 3 — carregando...</div>
+        <div class="sc-step"><div class="sc-step-dot"></div>Páginas 4–10</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2: DEEP SCAN concluído ══ -->
+<div>
+  <div class="label">Deep Scan — Concluído (ML)</div>
+  <div class="sc-toast" style="--sc:#ffe600; --sc-text:#92400e;">
+    <div class="sc-toast-header">
+      <div class="sc-toast-logo" style="background:#ffe600">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#1a1a1a"><circle cx="12" cy="12" r="8"/></svg>
+      </div>
+      <span class="sc-toast-title">SC Deep Scan</span>
+      <button class="sc-toast-close">×</button>
+    </div>
+    <div class="sc-toast-body">
+      <div class="sc-prog-label">
+        <span class="sc-prog-text">Scan completo!</span>
+        <span class="sc-prog-pct" style="color:#16a34a">100%</span>
+      </div>
+      <div class="sc-prog-bar"><div class="sc-prog-fill" style="width:100%;background:#16a34a"></div></div>
+      <div class="sc-mini-stats">
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Produtos escaneados</span>
+          <span class="sc-mini-stat-v hi">400</span>
+        </div>
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Páginas</span>
+          <span class="sc-mini-stat-v">10</span>
+        </div>
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Score médio</span>
+          <span class="sc-mini-stat-v green">68</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3: MEU ANÚNCIO — Encontrado ══ -->
+<div>
+  <div class="label">Meu Anúncio — Encontrado</div>
+  <div class="sc-toast" style="--sc:#ee4d2d; --sc-text:#ee4d2d;">
+    <div class="sc-toast-header">
+      <div class="sc-toast-logo" style="background:#ee4d2d">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg>
+      </div>
+      <span class="sc-toast-title">Meu Anúncio</span>
+      <button class="sc-toast-close">×</button>
+    </div>
+    <div class="sc-toast-body">
+      <div class="sc-found-banner">
+        <span class="sc-found-icon">✓</span>
+        <div class="sc-found-body">
+          <div class="sc-found-title green">Encontrado!</div>
+          <div class="sc-found-sub">Posição #7 de 248 resultados</div>
+        </div>
+      </div>
+      <div style="height:1px;background:#e8ecf2;margin:6px 0"></div>
+      <div class="sc-mini-stats">
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Rank</span>
+          <span class="sc-mini-stat-v hi">#7</span>
+        </div>
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Score</span>
+          <span class="sc-mini-stat-v green">84</span>
+        </div>
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Preço</span>
+          <span class="sc-mini-stat-v">R$ 89,90</span>
+        </div>
+        <div class="sc-mini-stat-row">
+          <span class="sc-mini-stat-k">Top</span>
+          <span class="sc-mini-stat-v">3% da busca</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 4: MEU ANÚNCIO — Não encontrado ══ -->
+<div>
+  <div class="label">Meu Anúncio — Não encontrado</div>
+  <div class="sc-toast" style="--sc:#ee4d2d; --sc-text:#ee4d2d;">
+    <div class="sc-toast-header">
+      <div class="sc-toast-logo" style="background:#ee4d2d">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg>
+      </div>
+      <span class="sc-toast-title">Meu Anúncio</span>
+      <button class="sc-toast-close">×</button>
+    </div>
+    <div class="sc-toast-body">
+      <div class="sc-found-banner">
+        <span class="sc-found-icon">✗</span>
+        <div class="sc-found-body">
+          <div class="sc-found-title red">Não encontrado</div>
+          <div class="sc-found-sub">Nas primeiras 3 páginas (120 prod.)</div>
+        </div>
+      </div>
+      <div style="height:1px;background:#e8ecf2;margin:6px 0"></div>
+      <div style="font-size:10px;color:#5a6e8a;line-height:1.5">
+        Tente fazer um <strong>Deep Scan</strong> para verificar páginas adicionais, ou verifique se está usando a keyword correta.
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px">
+        <button style="flex:1;padding:6px;border-radius:6px;background:#ee4d2d;color:#fff;border:none;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit">Deep Scan</button>
+        <button style="flex:1;padding:6px;border-radius:6px;background:#f8fafc;color:#5a6e8a;border:1px solid #e8ecf2;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 5: UPGRADE TOAST ══ -->
+<div>
+  <div class="label">Toast de Upgrade / Limite atingido</div>
+  <div class="sc-upgrade-toast">
+    <div class="sc-upgrade-title">Limite do plano gratuito</div>
+    <div class="sc-upgrade-body">
+      Você usou todas as análises profundas do mês. Faça upgrade para continuar.
+    </div>
+    <a class="sc-upgrade-btn" href="#">Ver planos →</a>
+  </div>
+</div>
+
+<!-- ══ 6: FAB reload button ══ -->
+<div>
+  <div class="label">FAB — Botão flutuante de reload</div>
+  <div style="position:relative;width:80px;height:80px;background:#d1d5db;border-radius:8px;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px">
+    <div class="sc-fab" title="Recarregar análise">SC</div>
+  </div>
+  <div style="margin-top:6px;font-size:10px;color:#6b7280">Fixed, bottom-right corner of page.<br>Tapping pulses (scFabPulse animation).</div>
+</div>
+
+<!-- ══ 7: Busca por Páginas tab ══ -->
+<div>
+  <div class="label">Bar — Tab "Busca por Páginas"</div>
+  <div style="background:#fff;border:1px solid #e8ecf2;border-radius:8px;padding:10px 14px;width:260px">
+    <div style="font-size:9px;font-weight:700;color:#a0afc0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Modo de busca</div>
+    <div style="display:flex;gap:4px">
+      <button style="flex:1;padding:5px 6px;border-radius:5px;background:#ee4d2d;color:#fff;border:none;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:4px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Busca por Páginas
+      </button>
+      <button style="flex:1;padding:5px 6px;border-radius:5px;background:#f2f5f9;color:#5a6e8a;border:1px solid #e8ecf2;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit">
+        Análise Profunda
+      </button>
+    </div>
+    <div style="margin-top:8px;font-size:10px;color:#a0afc0;line-height:1.4">
+      Escolha quantas páginas analisar:
+      <select style="margin-left:4px;padding:2px 4px;border:1px solid #e8ecf2;border-radius:4px;font-size:10px;font-family:inherit;color:#1a2433">
+        <option>2 pág.</option>
+        <option>5 pág.</option>
+        <option selected>10 pág.</option>
+        <option>20 pág.</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Product Detail Panel — Shopee</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #e5e7eb; padding: 20px; }
+
+  :root {
+    --sc:      #ee4d2d;
+    --sc-text: #ee4d2d;
+    --sc-on:   #ffffff;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  #sc-detail-wrapper { width: 100%; padding: 0 0 16px; }
+  #sc-detail-panel {
+    background: var(--scbg); border: 1px solid var(--scbd);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(26,36,51,.08);
+  }
+
+  /* Header */
+  .sc-dp-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; background: var(--scbg2);
+    border-bottom: 1px solid var(--scbd);
+  }
+  .sc-dp-logo {
+    background: var(--sc); color: var(--sc-on);
+    font-weight: 900; font-size: 10px; padding: 3px 7px;
+    border-radius: 5px; display: flex; align-items: center; gap: 5px;
+  }
+  .sc-dp-logo img { width: 14px; height: 14px; }
+  .sc-dp-header-title { font-size: 12px; font-weight: 700; color: var(--sctx); flex: 1; }
+  .sc-dp-close {
+    margin-left: auto; background: none; border: 1px solid var(--scbd);
+    border-radius: 5px; color: var(--scmt); cursor: pointer;
+    font-size: 15px; width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Top stats */
+  .sc-dp-top-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 14px 8px; }
+  .sc-dp-stat-box {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: 8px;
+    border: 1.5px solid var(--scbd); background: var(--scbg);
+    min-width: 120px; flex-shrink: 0;
+  }
+  .sc-dp-stat-box.sold   { border-color: #f59e0b; background: #fffbeb; }
+  .sc-dp-stat-box.rating { border-color: #3b82f6; background: #eff6ff; }
+  .sc-dp-stat-box.fav    { border-color: #ec4899; background: #fdf2f8; }
+  .sc-dp-stat-icon { font-size: 20px; line-height: 1; }
+  .sc-dp-stat-body { display: flex; flex-direction: column; gap: 1px; }
+  .sc-dp-stat-label { font-size: 9px; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .sc-dp-stat-val   { font-size: 20px; font-weight: 900; color: var(--sctx); line-height: 1.1; letter-spacing: -.5px; }
+  .sc-dp-stat-sub   { font-size: 10px; font-weight: 600; color: var(--scmt2); margin-left: 4px; align-self: flex-end; }
+  .sc-dp-act-btns { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .sc-dp-act-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .sc-dp-act-btn.supplier { background: #2563eb; color: #fff; }
+  .sc-dp-act-btn.photos   { background: #ea580c; color: #fff; }
+
+  /* Info cards */
+  .sc-dp-cards-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 10px; }
+  .sc-dp-card {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--scbd); background: var(--scbg);
+    flex: 1 1 90px; min-width: 90px;
+  }
+  .sc-dp-card.vendas { border-color: #86efac; background: #f0fdf4; }
+  .sc-dp-card-label { font-size: 10px; color: var(--scmt2); font-weight: 600; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .sc-dp-card-main  { font-size: 16px; font-weight: 900; color: var(--sctx); line-height: 1.1; letter-spacing: -.3px; }
+  .sc-dp-card-main.hi { color: var(--sc-text); }
+  .sc-dp-card-sub   { font-size: 10px; color: var(--scmt2); font-weight: 500; display: flex; align-items: center; gap: 3px; }
+  .sc-dp-card-date.new { color: #16a34a; }
+  .sc-dp-card-date.mid { color: #d97706; }
+  .sc-dp-card-date.old { color: #dc2626; }
+
+  /* Financial calculator */
+  .sc-dp-fin-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 0 14px 10px; }
+  .sc-dp-fin-box {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--scbd); background: var(--scbg);
+    flex: 1 1 90px; min-width: 90px; text-align: center;
+  }
+  .sc-dp-fin-box.recebe { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 5%, #fff); }
+  .sc-dp-fin-icon  { font-size: 14px; font-weight: 900; color: var(--scmt2); line-height: 1; }
+  .sc-dp-fin-label { font-size: 9px; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+  .sc-fin-inp {
+    width: 44px; padding: 3px 4px; text-align: center;
+    border: 1px solid var(--scbd); border-radius: 5px;
+    background: var(--scbg2); color: var(--sctx);
+    font-size: 12px; font-weight: 700; font-family: inherit; outline: none;
+  }
+  .sc-fin-pct { font-size: 11px; color: var(--scmt); }
+  .sc-dp-fin-val { font-size: 13px; font-weight: 800; }
+  .sc-dp-fin-val.red { color: #dc2626; }
+  .sc-dp-fin-val-big { font-size: 18px; font-weight: 900; color: var(--sc-text); letter-spacing: -.5px; }
+  .sc-dp-fin-margem { font-size: 9px; color: var(--scmt2); font-weight: 600; }
+  .sc-dp-fin-margem.green { color: #16a34a; }
+  .sc-dp-faturamento {
+    flex: 1 1 160px; min-width: 160px;
+    background: #16a34a; color: #fff;
+    border: none; border-radius: 8px;
+    font-size: 15px; font-weight: 900; cursor: default;
+    letter-spacing: -.3px; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Tags */
+  .sc-dp-tags-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 0 14px 6px; }
+  .sc-dp-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; border: 1.5px solid; }
+  .sc-dp-tag.green { color: #16a34a; border-color: #86efac; background: #f0fdf4; }
+  .sc-dp-tag.red   { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+
+  /* Categories */
+  .sc-dp-cats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 14px 12px; border-top: 1px solid var(--scbd); }
+  .sc-dp-cats-label { font-size: 10px; color: var(--scmt2); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; flex-basis: 100%; margin-bottom: 2px; }
+  .sc-dp-cat-chip {
+    padding: 3px 10px; border-radius: 20px; border: 1px solid var(--scbd); background: var(--scbg2);
+    font-size: 11px; font-weight: 600; color: var(--sctx);
+  }
+
+  /* Collapsible sections */
+  .sc-dp-collapsible { border: none; border-top: 1px solid var(--scbd); margin: 0; padding: 0; }
+  .sc-dp-collapsible-title {
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 14px; cursor: pointer;
+    font-size: 10px; font-weight: 700; color: var(--scmt2);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .sc-dp-section { padding: 8px 14px 10px; border-top: 1px solid var(--scbd); }
+  .sc-dp-section-title { font-size: 10px; font-weight: 700; color: var(--scmt2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .sc-dp-neg-item {
+    font-size: 11px; color: var(--sctx); padding: 5px 8px;
+    border-left: 3px solid #dc2626; background: #fef2f2;
+    border-radius: 0 4px 4px 0; margin-bottom: 4px; line-height: 1.4; font-style: italic;
+  }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+  .sc-dp-inp-wrap { display: flex; align-items: center; gap: 3px; justify-content: center; }
+</style>
+</head>
+<body>
+
+<div id="sc-detail-wrapper">
+<div id="sc-detail-panel">
+
+  <!-- Header -->
+  <div class="sc-dp-header">
+    <span class="sc-dp-logo">
+      <!-- SCLogo-ShopeeTheme.png (18×18) inside orange pill -->
+      <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="8"/></svg>
+      Shopee
+    </span>
+    <span class="sc-dp-header-title">Tênis Masculino Esportivo Running Academia 39</span>
+    <button class="sc-dp-close">×</button>
+  </div>
+
+  <!-- Top stats row -->
+  <div class="sc-dp-top-row">
+    <div class="sc-dp-stat-box sold">
+      <span class="sc-dp-stat-icon">
+        <!-- caixa-de-entrega.png -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+      </span>
+      <div class="sc-dp-stat-body">
+        <span class="sc-dp-stat-label">Vendidos</span>
+        <div style="display:flex;align-items:baseline">
+          <span class="sc-dp-stat-val">4.238</span>
+          <span class="sc-dp-stat-sub">total</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-dp-stat-box rating">
+      <span class="sc-dp-stat-icon">★</span>
+      <div class="sc-dp-stat-body">
+        <span class="sc-dp-stat-label">Avaliação</span>
+        <div style="display:flex;align-items:baseline">
+          <span class="sc-dp-stat-val">4.8</span>
+          <span class="sc-dp-stat-sub">892 rev.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-dp-stat-box fav">
+      <span class="sc-dp-stat-icon">♥</span>
+      <div class="sc-dp-stat-body">
+        <span class="sc-dp-stat-label">Favoritos</span>
+        <span class="sc-dp-stat-val">12.4k</span>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="sc-dp-act-btns">
+      <button class="sc-dp-act-btn supplier" title="Buscar fornecedor">
+        <!-- pesquisa-de-lupa.png -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="sc-dp-act-btn photos" title="Baixar imagens">
+        <!-- simbolo-de-camera.png -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 3l-2 4H10L8 3"/><circle cx="12" cy="14" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tags row -->
+  <div class="sc-dp-tags-row">
+    <span class="sc-dp-tag green">FULL</span>
+    <span class="sc-dp-tag green">Shopee Mall</span>
+    <span class="sc-dp-tag green">Frete Grátis</span>
+    <span class="sc-dp-tag red">Variações esgotadas</span>
+  </div>
+
+  <!-- Info cards row -->
+  <div class="sc-dp-cards-row">
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">
+        <!-- etiqueta.png -->
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        Preço
+      </span>
+      <span class="sc-dp-card-main hi">R$ 89,90</span>
+      <span class="sc-dp-card-sub">-30% de R$ 128,90</span>
+    </div>
+
+    <div class="sc-dp-card vendas">
+      <span class="sc-dp-card-label">
+        <!-- carrinho.png -->
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+        Vendas/mês
+      </span>
+      <span class="sc-dp-card-main" style="color:#16a34a">~380</span>
+      <span class="sc-dp-card-sub">estimado</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">Variações</span>
+      <span class="sc-dp-card-main">12</span>
+      <span class="sc-dp-card-sub">tamanhos/cores</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">Vendedor</span>
+      <span class="sc-dp-card-main" style="font-size:13px">NikeOfficialBR</span>
+      <span class="sc-dp-card-sub">Shopee Mall</span>
+    </div>
+
+    <div class="sc-dp-card">
+      <span class="sc-dp-card-label">Criado</span>
+      <span class="sc-dp-card-main sc-dp-card-date new" style="font-size:14px">Mar 2024</span>
+      <span class="sc-dp-card-sub">15 meses atrás</span>
+    </div>
+  </div>
+
+  <!-- Financial calculator row -->
+  <div class="sc-dp-fin-row">
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">%</span>
+      <span class="sc-dp-fin-label">Comissão</span>
+      <div class="sc-dp-inp-wrap">
+        <input class="sc-fin-inp" type="number" value="12">
+        <span class="sc-fin-pct">%</span>
+      </div>
+      <span class="sc-dp-fin-val">+ R$ 2,00</span>
+    </div>
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">📦</span>
+      <span class="sc-dp-fin-label">Custo</span>
+      <div class="sc-dp-inp-wrap">
+        <span class="sc-fin-pct">R$</span>
+        <input class="sc-fin-inp" type="number" value="35">
+      </div>
+    </div>
+    <div class="sc-dp-fin-box">
+      <span class="sc-dp-fin-icon">🚚</span>
+      <span class="sc-dp-fin-label">Frete</span>
+      <div class="sc-dp-inp-wrap">
+        <span class="sc-fin-pct">R$</span>
+        <input class="sc-fin-inp" type="number" value="0">
+      </div>
+    </div>
+    <div class="sc-dp-fin-box recebe">
+      <span class="sc-dp-fin-icon">💰</span>
+      <span class="sc-dp-fin-label">Recebe</span>
+      <span class="sc-dp-fin-val-big">R$ 77,12</span>
+      <span class="sc-dp-fin-margem green">Margem: 61%</span>
+    </div>
+    <button class="sc-dp-faturamento" style="padding:10px">
+      Fat. Estimado: R$ 28.9k/mês
+    </button>
+  </div>
+
+  <!-- Categorias -->
+  <div class="sc-dp-cats-row">
+    <span class="sc-dp-cats-label">Categorias</span>
+    <span class="sc-dp-cat-chip">Moda Masculina</span>
+    <span class="sc-dp-cat-chip">Calçados</span>
+    <span class="sc-dp-cat-chip">Tênis</span>
+    <span class="sc-dp-cat-chip">Esportivos</span>
+  </div>
+
+  <!-- Collapsible: Reviews negativos -->
+  <details class="sc-dp-collapsible" open>
+    <summary class="sc-dp-collapsible-title">Reviews Negativos (3) ▾</summary>
+    <div class="sc-dp-section">
+      <div class="sc-dp-neg-item">"O solado descola depois de 2 semanas de uso normal"</div>
+      <div class="sc-dp-neg-item">"Tamanho veio errado, pedi 42 veio 41"</div>
+      <div class="sc-dp-neg-item">"Material barato, não parece original"</div>
+    </div>
+  </details>
+
+</div>
+</div>
+
+</body>
+</html>

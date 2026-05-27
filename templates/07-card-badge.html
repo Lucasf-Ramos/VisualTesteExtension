@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Card Badge Overlay — Todos os Marketplaces</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #e5e7eb; padding: 30px; display: flex; flex-wrap: wrap; gap: 24px;
+  }
+  h2 { width: 100%; font-size: 13px; color: #6b7280; font-weight: 600; margin-bottom: 4px; }
+  h3 { font-size: 11px; color: #9ca3af; font-weight: 500; margin-bottom: 12px; width: 100%; }
+
+  /* Simulated product card container */
+  .card-wrap {
+    position: relative;
+    width: 180px; height: 260px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  .card-img {
+    width: 100%; height: 160px;
+    background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: #9ca3af;
+  }
+  .card-body {
+    padding: 8px;
+  }
+  .card-price { font-size: 16px; font-weight: 800; color: #1a2433; }
+  .card-title { font-size: 10px; color: #6b7280; margin-top: 3px; line-height: 1.3; }
+
+  /* ── SC BADGE — position:absolute (critical: must not change card height) ── */
+  .sc-badge {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 9;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 2px solid var(--sc);
+    padding: 5px 8px 6px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px; color: var(--scmt2);
+  }
+  .sc-chip {
+    display: inline-flex; align-items: center;
+    background: var(--scbg2); border-radius: 3px;
+    padding: 2px 6px; white-space: nowrap; font-size: 10px;
+    border: 1px solid var(--scbd); color: var(--scmt2);
+    gap: 3px;
+  }
+  .sc-chip.hi  {
+    background: color-mix(in srgb, var(--sc) 10%, transparent);
+    color: var(--sc-text); font-weight: 700;
+    border-color: color-mix(in srgb, var(--sc) 25%, transparent);
+  }
+  .sc-chip.dim { color: #b45309; background: #fef3c7; border-color: #fde68a; }
+  .sc-chip-score {
+    margin-left: auto;
+    background: color-mix(in srgb, var(--sc) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sc) 20%, transparent);
+    border-radius: 3px; padding: 2px 7px;
+    font-size: 11px; font-weight: 800; color: var(--sc-text); cursor: help;
+    letter-spacing: -0.3px;
+  }
+  .sc-badge-bar { width: 100%; height: 2px; background: var(--scbd); border-radius: 1px; overflow: hidden; margin-top: 3px; flex-basis: 100%; }
+  .sc-badge-bar-fill { height: 100%; border-radius: 1px; background: var(--sc); opacity: .6; }
+
+  /* Rank #1 highlight ring */
+  .sc-top { box-shadow: 0 0 0 2px var(--sc) !important; border-radius: 6px; }
+
+  /* Card hover actions (action buttons — top right) */
+  .sc-card-actions {
+    position: absolute; top: 6px; right: 6px; z-index: 10;
+    display: flex; gap: 4px;
+    opacity: 1; /* forced visible for demo */
+  }
+  .sc-action-btn {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,.95);
+    border: 1px solid var(--scbd);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; line-height: 1;
+    box-shadow: 0 1px 4px rgba(26,36,51,.12);
+    color: var(--scmt2);
+    text-decoration: none;
+  }
+
+  /* Date pill */
+  .sc-date-pill {
+    display: inline-flex; align-items: center;
+    padding: 1px 6px; border-radius: 8px;
+    font-size: 9px; font-weight: 700; white-space: nowrap;
+  }
+  .sc-date-pill.new  { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .sc-date-pill.mid  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .sc-date-pill.old  { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  /* Card info overlay (hover panel above badge) */
+  .sc-card-info {
+    position: absolute; bottom: 44px; left: 0; right: 0; z-index: 20;
+    box-sizing: border-box;
+    background: rgba(255,255,255,0.98);
+    border: 1px solid var(--scbd);
+    border-bottom: 2px solid var(--sc);
+    border-radius: 4px 4px 0 0;
+    padding: 6px 8px 5px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px; color: var(--sctx);
+    box-shadow: 0 -4px 12px rgba(0,0,0,.10);
+  }
+  .sc-card-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-bottom: 4px; }
+  .sc-card-info-row  { display: flex; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; }
+  .sc-card-info-row .ci-k { font-size: 9px; color: var(--scmt); flex-shrink: 0; }
+  .sc-card-info-row .ci-v { font-size: 10px; font-weight: 700; color: var(--sctx); overflow: hidden; text-overflow: ellipsis; }
+  .sc-card-info-row .ci-v.hi { color: var(--sc-text); }
+  .sc-card-info-footer { display: flex; align-items: center; gap: 5px; border-top: 1px solid var(--scbd); padding-top: 4px; margin-top: 2px; flex-wrap: wrap; }
+  .sc-card-info-footer .ci-k { font-size: 9px; color: var(--scmt); }
+  .sc-card-info-footer .ci-v { font-size: 9px; font-weight: 600; color: var(--sctx); }
+
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+  /* Theme dividers */
+  .theme-group { display: flex; flex-wrap: wrap; gap: 16px; width: 100%; }
+  .theme-label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .5px; width: 100%; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h2>SC Card Badge Overlay — Todos os Marketplaces</h2>
+<h3>O badge é position:absolute no bottom do card. O hover info panel aparece acima do badge.</h3>
+
+<!-- ══════════════════ SHOPEE ══════════════════ -->
+<div class="theme-label">Shopee</div>
+<style>
+  .shopee { --sc:#ee4d2d; --sc-text:#ee4d2d; --sc-on:#fff; --scbg:#fff; --scbg2:#f2f5f9; --scbd:#e8ecf2; --sctx:#1a2433; --scmt:#a0afc0; --scmt2:#5a6e8a; }
+</style>
+<div class="theme-group">
+
+  <!-- Card #1 — Rank 1, destaque -->
+  <div class="card-wrap shopee sc-top" style="--sc:#ee4d2d">
+    <div class="sc-card-actions">
+      <button class="sc-action-btn shopee" title="Buscar fornecedor" style="--scbd:#e8ecf2;--scmt2:#5a6e8a">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="sc-action-btn shopee" title="Baixar imagens" style="--scbd:#e8ecf2;--scmt2:#5a6e8a">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><circle cx="12" cy="14" r="3"/></svg>
+      </button>
+    </div>
+    <div class="card-img">📦</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#ee4d2d">R$ 89,90</div>
+      <div class="card-title">Tênis masculino esportivo running academ...</div>
+    </div>
+    <!-- Hover info panel (shown expanded for demo) -->
+    <div class="sc-card-info shopee">
+      <div class="sc-card-info-grid">
+        <div class="sc-card-info-row">
+          <span class="ci-k">Vendas</span>
+          <span class="ci-v hi">4.2k</span>
+        </div>
+        <div class="sc-card-info-row">
+          <span class="ci-k">★</span>
+          <span class="ci-v">4.8 (892)</span>
+        </div>
+        <div class="sc-card-info-row">
+          <span class="ci-k">Vendedor</span>
+          <span class="ci-v">NikeOfficialBR</span>
+        </div>
+        <div class="sc-card-info-row">
+          <span class="ci-k">Criado</span>
+          <span class="ci-v">Mar 2024</span>
+        </div>
+      </div>
+      <div class="sc-card-info-footer">
+        <span class="ci-k">Variações:</span>
+        <span class="ci-v">12</span>
+        <span class="sc-date-pill new">Novo</span>
+      </div>
+    </div>
+    <!-- Badge -->
+    <div class="sc-badge shopee">
+      <span class="sc-chip shopee">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+        FULL
+      </span>
+      <span class="sc-chip shopee">★ 4.8</span>
+      <span class="sc-chip shopee dim">-30%</span>
+      <span class="sc-chip-score shopee">87</span>
+      <div class="sc-badge-bar shopee"><div class="sc-badge-bar-fill shopee" style="width:87%"></div></div>
+    </div>
+  </div>
+
+  <!-- Card #2 — Normal -->
+  <div class="card-wrap shopee" style="--sc:#ee4d2d">
+    <div class="card-img">👟</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#ee4d2d">R$ 149,00</div>
+      <div class="card-title">Tênis Adidas Masculino Original Oficial</div>
+    </div>
+    <div class="sc-badge shopee">
+      <span class="sc-chip shopee">★ 4.6</span>
+      <span class="sc-chip shopee hi">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="color:inherit"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+        Destaque
+      </span>
+      <span class="sc-chip-score shopee">62</span>
+      <div class="sc-badge-bar shopee"><div class="sc-badge-bar-fill shopee" style="width:62%"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ MERCADO LIVRE ══════════════════ -->
+<div class="theme-label">Mercado Livre</div>
+<style>
+  .meli { --sc:#ffe600; --sc-text:#92400e; --sc-on:#1a1a1a; --scbg:#fff; --scbg2:#f2f5f9; --scbd:#e8ecf2; --sctx:#1a2433; --scmt:#a0afc0; --scmt2:#5a6e8a; }
+</style>
+<div class="theme-group">
+
+  <!-- Card ML Líder -->
+  <div class="card-wrap meli sc-top" style="--sc:#ffe600">
+    <div class="card-img">🎧</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#92400e">R$ 189,99</div>
+      <div class="card-title">Fone Bluetooth JBL Tune 520BT Sem Fio</div>
+    </div>
+    <div class="sc-badge meli">
+      <span class="sc-chip meli hi">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        ML Líder
+      </span>
+      <span class="sc-chip meli">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+        FULL
+      </span>
+      <span class="sc-chip meli">★ 4.9</span>
+      <span class="sc-chip-score meli">91</span>
+      <div class="sc-badge-bar meli"><div class="sc-badge-bar-fill meli" style="width:91%"></div></div>
+    </div>
+  </div>
+
+  <!-- Card ML normal -->
+  <div class="card-wrap meli" style="--sc:#ffe600">
+    <div class="card-img">🎵</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#92400e">R$ 89,00</div>
+      <div class="card-title">Fone de Ouvido Bluetooth Sem Fio Genérico</div>
+    </div>
+    <div class="sc-badge meli">
+      <span class="sc-chip meli">★ 4.2</span>
+      <span class="sc-chip meli dim">-15%</span>
+      <span class="sc-chip-score meli">44</span>
+      <div class="sc-badge-bar meli"><div class="sc-badge-bar-fill meli" style="width:44%"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════ AMAZON ══════════════════ -->
+<div class="theme-label">Amazon</div>
+<style>
+  .amz { --sc:#ff9900; --sc-text:#c97000; --sc-on:#1a1a1a; --scbg:#fff; --scbg2:#f2f5f9; --scbd:#e8ecf2; --sctx:#1a2433; --scmt:#a0afc0; --scmt2:#5a6e8a; }
+</style>
+<div class="theme-group">
+
+  <!-- Card Amazon Mais Vendido -->
+  <div class="card-wrap amz sc-top" style="--sc:#ff9900">
+    <div class="card-img">💊</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#c97000">R$ 79,90</div>
+      <div class="card-title">Whey Protein Growth 900g Chocolate Suizo</div>
+    </div>
+    <div class="sc-badge amz">
+      <span class="sc-chip amz hi">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="color:inherit"><path d="M12 2c0 0-4 4-4 9s4 7 4 7 4-2 4-7-4-9-4-9z"/></svg>
+        Mais Vendido
+      </span>
+      <span class="sc-chip amz hi">
+        <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        A. Choice
+      </span>
+      <span class="sc-chip amz">★ 4.7</span>
+      <span class="sc-chip-score amz">88</span>
+      <div class="sc-badge-bar amz"><div class="sc-badge-bar-fill amz" style="width:88%"></div></div>
+    </div>
+  </div>
+
+  <!-- Card Amazon normal -->
+  <div class="card-wrap amz" style="--sc:#ff9900">
+    <div class="card-img">🥤</div>
+    <div class="card-body">
+      <div class="card-price" style="color:#c97000">R$ 49,90</div>
+      <div class="card-title">Creatina Monohidratada 300g Pura</div>
+    </div>
+    <div class="sc-badge amz">
+      <span class="sc-chip amz">★ 4.4</span>
+      <span class="sc-chip amz">FBA</span>
+      <span class="sc-chip-score amz">57</span>
+      <div class="sc-badge-bar amz"><div class="sc-badge-bar-fill amz" style="width:57%"></div></div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

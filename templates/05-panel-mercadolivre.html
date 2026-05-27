@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Filter Panel — Mercado Livre</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f0f0; padding: 20px; }
+
+  :root {
+    --sc:      #ffe600;
+    --sc-text: #92400e;
+    --sc-on:   #1a1a1a;
+    --scbg:    #ffffff;
+    --scbg2:   #f2f5f9;
+    --scbd:    #e8ecf2;
+    --scbd2:   #c8d4e6;
+    --sctx:    #1a2433;
+    --scmt:    #a0afc0;
+    --scmt2:   #5a6e8a;
+  }
+
+  #sc-panel {
+    width: 100%; background: #f8fafc;
+    border-top: 1px solid var(--scbd); border-bottom: 1px solid var(--scbd);
+    padding: 12px 16px; font-size: 12px; color: var(--sctx);
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;
+  }
+  .sc-panel-section  { display: flex; flex-direction: column; gap: 7px; min-width: 160px; }
+  .sc-panel-title    { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .6px; }
+  .sc-sort-btns      { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sc-sort-btn {
+    background: var(--scbg2); border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 5px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sc-sort-btn:hover  { border-color: var(--sc); color: var(--sctx); background: #fff; }
+  .sc-sort-btn.active { background: var(--sc); color: var(--sc-on); border-color: transparent; }
+  .sc-fl-row   { display: flex; flex-direction: column; gap: 5px; min-width: 160px; }
+  .sc-fl-label { font-size: 10px; color: var(--scmt2); display: flex; justify-content: space-between; align-items: center; }
+  .sc-fl-label span { color: var(--sc-text); font-weight: 700; font-size: 11px; }
+  .sc-range {
+    width: 100%; -webkit-appearance: none; height: 3px;
+    background: var(--scbd); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .sc-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px;
+    background: var(--sc); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--sc);
+  }
+  .sc-chk-row { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--scmt2); font-size: 11px; }
+  .sc-chk-row input { accent-color: var(--sc); cursor: pointer; width: 13px; height: 13px; }
+  .sc-chk-row:hover { color: var(--sctx); }
+  .sc-vc   { font-size: 10px; color: var(--scmt); }
+  .sc-vc b { color: var(--sc-text); font-weight: 700; }
+  .sc-reset {
+    background: none; border: 1px solid var(--scbd); color: var(--scmt2);
+    font-size: 10px; padding: 4px 9px; border-radius: 5px; cursor: pointer; font-family: inherit; align-self: flex-start;
+  }
+  .sc-conc-cards { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sc-conc-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--scbd); background: var(--scbg); min-width: 52px;
+  }
+  .sc-conc-card.active { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, #fff); }
+  .sc-conc-card .cc-val { font-size: 14px; font-weight: 800; color: var(--sctx); line-height: 1; }
+  .sc-conc-card .cc-lbl { font-size: 8px; color: var(--scmt); text-transform: uppercase; letter-spacing: .4px; margin-top: 2px; }
+  .sc-conc-card.green .cc-val { color: #16a34a; }
+  .sc-conc-card.amber .cc-val { color: #d97706; }
+  .sc-conc-card.red   .cc-val { color: #dc2626; }
+  .sc-chart-wrap  { min-width: 175px; }
+  .sc-chart-title { font-size: 9px; font-weight: 700; color: var(--scmt); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .sc-chart       { display: flex; flex-direction: column; gap: 4px; }
+  .sc-br-row      { display: flex; align-items: center; gap: 6px; }
+  .sc-br-lbl      { font-size: 9px; color: var(--scmt2); width: 60px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-br-track    { flex: 1; height: 4px; background: var(--scbd); border-radius: 2px; overflow: hidden; }
+  .sc-br-fill     { height: 100%; border-radius: 2px; background: var(--sc); opacity: .55; }
+  .sc-br-fill.hi  { opacity: .9; }
+  .sc-br-cnt      { font-size: 9px; color: var(--scmt); width: 18px; text-align: right; }
+  .sc-mini-stats  { display: flex; flex-direction: column; gap: 4px; }
+  .sc-mini-stat   { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
+  .sc-mini-stat .ms-k { color: var(--scmt2); }
+  .sc-mini-stat .ms-v { font-weight: 700; color: var(--sctx); }
+  .sc-mini-stat .ms-v.hi { color: var(--sc-text); }
+  .sc-hbar-chart { display: flex; flex-direction: column; gap: 5px; padding: 2px 0; }
+  .sc-hbar-row   { display: flex; align-items: center; gap: 6px; }
+  .sc-hbar-lbl   { font-size: 9px; color: var(--scmt2); width: 52px; text-align: right; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .sc-hbar-track { flex: 1; height: 10px; background: var(--scbd); border-radius: 5px; overflow: hidden; }
+  .sc-hbar-fill  { height: 100%; border-radius: 5px; background: var(--sc); opacity: .75; }
+  .sc-hbar-count { font-size: 9px; color: var(--scmt); width: 18px; flex-shrink: 0; }
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SC FILTER PANEL — Mercado Livre -->
+<!-- NOTE: ML has exclusive filters: ML Líder %, FULL %, vendor count per tier -->
+<div id="sc-panel">
+
+  <!-- Ordenação -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Ordenar por</div>
+    <div class="sc-sort-btns">
+      <button class="sc-sort-btn active">Rank</button>
+      <button class="sc-sort-btn">Preço ↑</button>
+      <button class="sc-sort-btn">Preço ↓</button>
+      <button class="sc-sort-btn">Vendas</button>
+      <button class="sc-sort-btn">Score</button>
+      <button class="sc-sort-btn">Avaliação</button>
+    </div>
+  </div>
+
+  <!-- Filtro de preço -->
+  <div class="sc-fl-row">
+    <div class="sc-panel-title">Preço máximo</div>
+    <div class="sc-fl-label">Até <span>R$ 500</span></div>
+    <input type="range" class="sc-range" min="0" max="2000" value="500">
+    <div class="sc-vc">Visíveis: <b>1.1k</b> / 1.4k</div>
+  </div>
+
+  <!-- Filtros exclusivos ML -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Filtros ML</div>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- etiqueta.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      Só ML Líder
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox" checked>
+      <!-- caixa.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>
+      Só FULL
+    </label>
+    <label class="sc-chk-row">
+      <input type="checkbox">
+      <!-- camera.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 3l-2 4H10L8 3"/><circle cx="12" cy="14" r="3"/></svg>
+      Com vídeo
+    </label>
+    <button class="sc-reset">Limpar filtros</button>
+  </div>
+
+  <!-- Concorrência -->
+  <div class="sc-panel-section">
+    <div class="sc-panel-title">Vendedores únicos</div>
+    <div class="sc-conc-cards">
+      <button class="sc-conc-card green">
+        <span class="cc-val">97</span>
+        <span class="cc-lbl">≤ 20</span>
+      </button>
+      <button class="sc-conc-card amber active">
+        <span class="cc-val">421</span>
+        <span class="cc-lbl">21–100</span>
+      </button>
+      <button class="sc-conc-card red">
+        <span class="cc-val">882</span>
+        <span class="cc-lbl">100+</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- % ML Líder by category -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-chart-title">
+      <!-- etiqueta.png -->
+      <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+      ML Líder %
+    </div>
+    <div class="sc-chart">
+      <div class="sc-br-row">
+        <span class="sc-br-lbl">Eletrônicos</span>
+        <div class="sc-br-track"><div class="sc-br-fill hi" style="width:64%"></div></div>
+        <span class="sc-br-cnt">64%</span>
+      </div>
+      <div class="sc-br-row">
+        <span class="sc-br-lbl">Informática</span>
+        <div class="sc-br-track"><div class="sc-br-fill" style="width:41%"></div></div>
+        <span class="sc-br-cnt">41%</span>
+      </div>
+      <div class="sc-br-row">
+        <span class="sc-br-lbl">Acessórios</span>
+        <div class="sc-br-track"><div class="sc-br-fill" style="width:22%"></div></div>
+        <span class="sc-br-cnt">22%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini stats ML-specific -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-panel-title">Resumo</div>
+    <div class="sc-mini-stats">
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- etiqueta --> ML Líder %
+        </span>
+        <span class="ms-v hi">23%</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- caixa --> FULL %
+        </span>
+        <span class="ms-v hi">61%</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- camera --> Com vídeo
+        </span>
+        <span class="ms-v">18% (252)</span>
+      </div>
+      <div class="sc-mini-stat">
+        <span class="ms-k">
+          <!-- carrinho --> Vendas totais*
+        </span>
+        <span class="ms-v hi">284k</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distribuição de preços -->
+  <div class="sc-panel-section sc-chart-wrap">
+    <div class="sc-chart-title">Dist. de preços</div>
+    <div class="sc-hbar-chart">
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$0–100</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:22%"></div></div>
+        <span class="sc-hbar-count">22</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$101–200</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:48%"></div></div>
+        <span class="sc-hbar-count">48</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$201–500</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:100%"></div></div>
+        <span class="sc-hbar-count">100</span>
+      </div>
+      <div class="sc-hbar-row">
+        <span class="sc-hbar-lbl">R$500+</span>
+        <div class="sc-hbar-track"><div class="sc-hbar-fill" style="width:38%"></div></div>
+        <span class="sc-hbar-count">38</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
